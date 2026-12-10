@@ -1,0 +1,8 @@
+{
+  "name": "Portal UMKM Desa Jahiang | KKN 130 UNSIL 2026",
+  "description": "Landing Page dan E-Katalog Informasi UMKM Desa Jahiang, Kecamatan Salawu, Kabupaten Tasikmalaya, Program Utama KKN Tematik 130 Universitas Siliwangi 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
