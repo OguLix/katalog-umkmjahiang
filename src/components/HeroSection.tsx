@@ -13,14 +13,14 @@ export function HeroSection({
   return (
     <section
       id="beranda"
-      className="relative overflow-hidden bg-[#F7F5EE] pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20"
+      className="relative overflow-hidden bg-[#F7F5EE] pt-6 pb-10 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Split Hero 2 Kolom Seimbang */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           {/* Sisi Kiri: Narasi & CTA */}
           <div className="lg:col-span-6 flex flex-col justify-center">
-            <p className="text-xs sm:text-sm font-semibold text-[#D97736] mb-4">
+            <p className="text-xs sm:text-sm font-semibold text-[#B45309] mb-4">
               Program Utama KKN Tematik 130 Universitas Siliwangi 2026
             </p>
 
@@ -39,7 +39,7 @@ export function HeroSection({
               dari pelaku usaha desa.
             </p>
 
-            <div className="mt-4 flex items-center gap-2 text-sm text-[#4A7C59] font-medium">
+            <div className="mt-4 flex items-center gap-2 text-sm text-[#3D6B4B] font-medium">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya, Jawa Barat</span>
             </div>
@@ -140,25 +140,36 @@ export function HeroSection({
           </div>
         </div>
 
-        {/* Bar Statistik Ringkas (4 Kolom Full-Width di Bawah Hero) */}
-        <div className="mt-12 sm:mt-16 bg-white border border-[#E2DDD0] rounded-2xl">
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2DDD0]">
-            {STATISTIK_DESA.map((stat) => (
-              <div
-                key={stat.label}
-                className="px-6 py-5 sm:py-6 flex flex-col justify-between"
-              >
-                <dt className="text-xs font-semibold text-[#4A7C59] tracking-wide">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-[#1B5E3C] tabular-nums">
-                  {stat.angka}
-                </dd>
-                <dd className="mt-1.5 text-xs sm:text-sm text-[#4A554E] leading-snug">
-                  {stat.keterangan}
-                </dd>
-              </div>
-            ))}
+        {/* Bar Statistik Ringkas (2x2 di Mobile, 4 Kolom di Desktop) */}
+        <div className="mt-10 sm:mt-16 bg-white border border-[#E2DDD0] rounded-2xl overflow-hidden">
+          <dl className="grid grid-cols-2 lg:grid-cols-4">
+            {STATISTIK_DESA.map((stat, idx) => {
+              const cellBorderClass =
+                idx === 0
+                  ? 'border-r border-b border-[#E2DDD0] lg:border-b-0'
+                  : idx === 1
+                    ? 'border-b border-[#E2DDD0] lg:border-b-0 lg:border-r'
+                    : idx === 2
+                      ? 'border-r border-[#E2DDD0]'
+                      : '';
+
+              return (
+                <div
+                  key={stat.label}
+                  className={`px-4 py-4 sm:px-6 sm:py-6 flex flex-col justify-between ${cellBorderClass}`}
+                >
+                  <dt className="text-xs font-semibold text-[#3D6B4B] tracking-wide">
+                    {stat.label}
+                  </dt>
+                  <dd className="mt-1.5 font-display text-2xl sm:text-4xl font-bold text-[#1B5E3C] tabular-nums">
+                    {stat.angka}
+                  </dd>
+                  <dd className="mt-1.5 text-xs sm:text-sm text-[#4A554E] leading-snug">
+                    {stat.keterangan}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </div>
       </div>

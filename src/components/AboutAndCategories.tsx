@@ -39,7 +39,7 @@ export function AboutAndCategories({
         {/* Ringkasan Potensi Ekonomi Desa Jahiang */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-5">
-            <p className="text-xs sm:text-sm font-semibold text-[#D97736]">
+            <p className="text-xs sm:text-sm font-semibold text-[#B45309]">
               Mengenal Potensi Desa
             </p>
             <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-[2.125rem] font-bold text-[#1B5E3C] leading-tight [text-wrap:balance]">
@@ -110,7 +110,7 @@ export function AboutAndCategories({
                       </span>
                       <span
                         className={`text-xs font-semibold tabular-nums ${
-                          isSelected ? 'text-[#F7F5EE]/85' : 'text-[#D97736]'
+                          isSelected ? 'text-[#F7F5EE]/85' : 'text-[#B45309]'
                         }`}
                       >
                         {kat.nomor} · {count} UMKM

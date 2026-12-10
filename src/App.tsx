@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AboutAndCategories } from './components/AboutAndCategories';
 import { CatalogSection } from './components/CatalogSection';
 import { Footer } from './components/Footer';
@@ -13,6 +13,26 @@ import {
   type UmkmItem,
 } from './data/umkmData';
 
+function getInitialUmkmFromUrl(): UmkmItem | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const umkmId = params.get('umkm');
+  if (!umkmId) return null;
+  return UMKM_LIST.find((item) => item.id === umkmId) ?? null;
+}
+
+function syncUmkmUrlParam(umkmId: string | null) {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  if (umkmId) {
+    url.searchParams.set('umkm', umkmId);
+  } else {
+    url.searchParams.delete('umkm');
+  }
+  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+  window.history.replaceState(null, '', nextUrl);
+}
+
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<
@@ -21,7 +41,27 @@ export default function App() {
   const [selectedDusun, setSelectedDusun] = useState<NamaDusun | 'semua'>(
     'semua'
   );
-  const [activeUmkm, setActiveUmkm] = useState<UmkmItem | null>(null);
+  const [activeUmkm, setActiveUmkm] = useState<UmkmItem | null>(
+    getInitialUmkmFromUrl
+  );
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveUmkm(getInitialUmkmFromUrl());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleOpenUmkm = useCallback((umkm: UmkmItem) => {
+    setActiveUmkm(umkm);
+    syncUmkmUrlParam(umkm.id);
+  }, []);
+
+  const handleCloseUmkm = useCallback(() => {
+    setActiveUmkm(null);
+    syncUmkmUrlParam(null);
+  }, []);
 
   const filteredUmkm = useMemo(() => {
     const keyword = searchQuery.trim().toLowerCase();
@@ -63,12 +103,15 @@ export default function App() {
 
   const handleSelectCategoryFromAbout = (kategori: KategoriId) => {
     setSelectedCategory(kategori);
+    setSelectedDusun('semua');
+    setSearchQuery('');
     scrollToSection('katalog');
   };
 
   const handleSelectDusunFromSection = (dusun: NamaDusun) => {
     setSelectedDusun(dusun);
     setSelectedCategory('semua');
+    setSearchQuery('');
     scrollToSection('katalog');
   };
 
@@ -102,7 +145,7 @@ export default function App() {
           onDusunChange={setSelectedDusun}
           filteredUmkm={filteredUmkm}
           onResetFilters={handleResetFilters}
-          onSelectUmkm={setActiveUmkm}
+          onSelectUmkm={handleOpenUmkm}
         />
 
         <HamletAndMapSection
@@ -113,10 +156,7 @@ export default function App() {
 
       <Footer />
 
-      <UmkmDetailModal
-        umkm={activeUmkm}
-        onClose={() => setActiveUmkm(null)}
-      />
+      <UmkmDetailModal umkm={activeUmkm} onClose={handleCloseUmkm} />
     </div>
   );
 }

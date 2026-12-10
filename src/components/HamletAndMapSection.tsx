@@ -26,7 +26,7 @@ export function HamletAndMapSection({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading Sebaran Dusun */}
         <div className="max-w-2xl">
-          <p className="text-xs sm:text-sm font-semibold text-[#D97736]">
+          <p className="text-xs sm:text-sm font-semibold text-[#B45309]">
             Sebaran Wilayah Desa
           </p>
           <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-[2.125rem] font-bold text-[#1B5E3C] leading-tight [text-wrap:balance]">
@@ -59,7 +59,7 @@ export function HamletAndMapSection({
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`text-xs font-semibold tabular-nums ${
-                        isSelected ? 'text-[#EAB308]' : 'text-[#4A7C59]'
+                        isSelected ? 'text-[#EAB308]' : 'text-[#3D6B4B]'
                       }`}
                     >
                       {catalogCount} di katalog · {dusun.estimasiTotalUmkm} terdata
@@ -96,7 +96,7 @@ export function HamletAndMapSection({
                 >
                   <span
                     className={`block text-[11px] font-semibold ${
-                      isSelected ? 'text-[#F7F5EE]/75' : 'text-[#D97736]'
+                      isSelected ? 'text-[#F7F5EE]/75' : 'text-[#B45309]'
                     }`}
                   >
                     Produk Khas

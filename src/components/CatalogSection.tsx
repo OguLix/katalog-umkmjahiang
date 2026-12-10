@@ -4,7 +4,9 @@ import {
   MessageCircle,
   RotateCcw,
   Search,
+  ShoppingBag,
   Star,
+  Store,
   X,
 } from 'lucide-react';
 import {
@@ -65,7 +67,7 @@ export function CatalogSection({
         {/* Header Katalog */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs sm:text-sm font-semibold text-[#D97736]">
+            <p className="text-xs sm:text-sm font-semibold text-[#B45309]">
               E-Katalog Digital Desa
             </p>
             <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-[2.125rem] font-bold text-[#1B5E3C] leading-tight [text-wrap:balance]">
@@ -199,7 +201,7 @@ export function CatalogSection({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#D97736] hover:text-[#B45309] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] rounded px-1 py-1"
+                className="mt-2 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#B45309] hover:text-[#92400E] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] rounded px-1 py-1"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reset Filter</span>
@@ -216,8 +218,13 @@ export function CatalogSection({
                 key={umkm.id}
                 className="group bg-white border border-[#E2DDD0] rounded-2xl overflow-hidden flex flex-col transition-transform duration-150 hover:-translate-y-0.5 hover:border-[#4A7C59]/60"
               >
-                {/* Visual Produk 4:3 */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE9DC]">
+                {/* Visual Produk 4:3 (Dapat Diklik untuk Membuka Detail) */}
+                <button
+                  type="button"
+                  onClick={() => onSelectUmkm(umkm)}
+                  aria-label={`Lihat detail ${umkm.namaUsaha}`}
+                  className="relative block w-full aspect-[4/3] overflow-hidden bg-[#EDE9DC] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1B5E3C]"
+                >
                   <UmkmVisual
                     foto={umkm.foto}
                     alt={`Produk ${umkm.namaUsaha} dari ${umkm.dusun}, Desa Jahiang`}
@@ -229,28 +236,28 @@ export function CatalogSection({
 
                   {/* Penanda Produk Unggulan (khusus unggulan) */}
                   {umkm.unggulan && (
-                    <div className="absolute top-3 left-3 inline-flex items-center gap-1 bg-[#EAB308] text-[#1F2922] px-2.5 py-1 rounded-md text-xs font-bold tracking-tight">
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 bg-[#EAB308] text-[#1F2922] px-2.5 py-1 rounded-md text-xs font-bold tracking-tight">
                       <Star
                         className="h-3.5 w-3.5 fill-[#1F2922]"
                         aria-hidden="true"
                       />
                       <span>Produk Unggulan</span>
-                    </div>
+                    </span>
                   )}
-                </div>
+                </button>
 
                 {/* Konten Kartu */}
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
                     {/* Metadata bersih tanpa tumpukan pill */}
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold">
-                      <span className="text-[#D97736]">
+                      <span className="text-[#B45309]">
                         {getNamaKategoriPendek(umkm.kategori)}
                       </span>
                       <span aria-hidden="true" className="text-[#4A554E]/45">
                         ·
                       </span>
-                      <span className="text-[#4A7C59]">{umkm.dusun}</span>
+                      <span className="text-[#3D6B4B]">{umkm.dusun}</span>
                     </div>
 
                     <h3 className="mt-1.5 font-display text-lg font-bold text-[#1F2922] leading-snug group-hover:text-[#1B5E3C] transition-colors">
@@ -266,6 +273,38 @@ export function CatalogSection({
                     <p className="mt-2 text-sm text-[#4A554E] leading-relaxed line-clamp-2">
                       {umkm.deskripsiSingkat}
                     </p>
+
+                    {(umkm.shopeeUrl || umkm.tiktokShopUrl) && (
+                      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4A554E]">
+                        <span>Tersedia di</span>
+                        {umkm.shopeeUrl && (
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#B45309]">
+                            <ShoppingBag
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>Shopee</span>
+                          </span>
+                        )}
+                        {umkm.shopeeUrl && umkm.tiktokShopUrl && (
+                          <span
+                            aria-hidden="true"
+                            className="text-[#4A554E]/45"
+                          >
+                            ·
+                          </span>
+                        )}
+                        {umkm.tiktokShopUrl && (
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#1F2922]">
+                            <Store
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>TikTok Shop</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Kisaran Harga & Tombol Aksi */}

@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   Clock,
   ExternalLink,
+  Link2,
   MapPin,
   MessageCircle,
   ShoppingBag,
@@ -22,25 +24,132 @@ interface UmkmDetailModalProps {
   onClose: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
+  const [copied, setCopied] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setCopied(false);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  }, [umkm?.id]);
+
   useEffect(() => {
     if (!umkm) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const focusTimer = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && modalRef.current) {
+        const focusableElements = Array.from(
+          modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusableElements.length === 0) {
+          event.preventDefault();
+          return;
+        }
+
+        const firstEl = focusableElements[0];
+        const lastEl = focusableElements[focusableElements.length - 1];
+        const activeEl = document.activeElement;
+
+        if (event.shiftKey) {
+          if (
+            activeEl === firstEl ||
+            !modalRef.current.contains(activeEl)
+          ) {
+            event.preventDefault();
+            lastEl.focus();
+          }
+        } else if (
+          activeEl === lastEl ||
+          !modalRef.current.contains(activeEl)
+        ) {
+          event.preventDefault();
+          firstEl.focus();
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.cancelAnimationFrame(focusTimer);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+      previousFocusRef.current?.focus();
     };
   }, [umkm, onClose]);
+
+  const handleCopyLink = async () => {
+    const shareUrl = window.location.href;
+    let isSuccess = false;
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        isSuccess = true;
+      } catch {
+        isSuccess = false;
+      }
+    }
+
+    if (!isSuccess) {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.pointerEvents = 'none';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        isSuccess = document.execCommand('copy');
+      } catch {
+        isSuccess = false;
+      }
+      document.body.removeChild(textarea);
+    }
+
+    if (isSuccess) {
+      setCopied(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2000);
+    }
+  };
 
   if (!umkm) return null;
 
@@ -53,31 +162,58 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
       onClick={onClose}
     >
       <div
+        ref={modalRef}
         className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-[#E2DDD0] rounded-2xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Tombol Tutup Sticky di Pojok Kanan Atas */}
-        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 py-3.5 bg-white/95 backdrop-blur-sm border-b border-[#E2DDD0]">
+        {/* Header Sticky dengan Kategori, Salin Link, & Tombol Tutup */}
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-white/95 backdrop-blur-sm border-b border-[#E2DDD0]">
           <div className="flex flex-wrap items-center gap-x-2 text-xs font-semibold min-w-0">
-            <span className="text-[#D97736] truncate">
+            <span className="text-[#B45309] truncate">
               {getNamaKategori(umkm.kategori)}
             </span>
             <span aria-hidden="true" className="text-[#4A554E]/45">
               ·
             </span>
-            <span className="text-[#4A7C59] whitespace-nowrap">
+            <span className="text-[#3D6B4B] whitespace-nowrap">
               {umkm.dusun}
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup jendela detail UMKM"
-            className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-[#1F2922] bg-[#F7F5EE] hover:bg-[#EDE9DC] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              aria-live="polite"
+              className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] ${
+                copied
+                  ? 'bg-[#1B5E3C] text-white border-[#1B5E3C]'
+                  : 'bg-[#F7F5EE] text-[#1B5E3C] border-[#E2DDD0] hover:bg-[#EDE9DC]'
+              }`}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Tersalin!</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Salin Link</span>
+                </>
+              )}
+            </button>
+
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup jendela detail UMKM"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-[#1F2922] bg-[#F7F5EE] hover:bg-[#EDE9DC] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Visual Utama */}
@@ -219,7 +355,7 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                   href={umkm.shopeeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#D97736] hover:bg-[#C06327] rounded-lg transition-colors whitespace-nowrap"
+                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#B45309] hover:bg-[#92400E] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B45309]"
                 >
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                   <span>Kunjungi Shopee</span>
@@ -231,7 +367,7 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                   href={umkm.tiktokShopUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#1F2922] bg-[#EAB308] hover:bg-[#D9A306] rounded-lg transition-colors whitespace-nowrap"
+                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#1F2922] bg-[#EAB308] hover:bg-[#D9A306] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
                 >
                   <Store className="h-4 w-4" aria-hidden="true" />
                   <span>TikTok Shop</span>
@@ -242,7 +378,7 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                 href={umkm.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 min-w-[190px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#1B5E3C] bg-[#F7F5EE] hover:bg-[#EDE9DC] border border-[#E2DDD0] rounded-lg transition-colors whitespace-nowrap"
+                className="flex-1 min-w-[190px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#1B5E3C] bg-[#F7F5EE] hover:bg-[#EDE9DC] border border-[#E2DDD0] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
               >
                 <MapPin className="h-4 w-4" aria-hidden="true" />
                 <span>Lihat Lokasi di Google Maps</span>

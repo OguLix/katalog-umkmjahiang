@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FallbackTema } from '../data/umkmData';
 
 interface UmkmVisualProps {
@@ -19,6 +19,10 @@ export function UmkmVisual({
   imageClassName = '',
 }: UmkmVisualProps) {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [foto]);
 
   const shouldShowPhoto = Boolean(foto && foto.trim().length > 0 && !hasError);
 
