@@ -437,11 +437,6 @@ export function getNamaKategoriPendek(id: KategoriId): string {
   return KATEGORI_LIST.find((k) => k.id === id)?.namaPendek ?? id;
 }
 
-export function buildWhatsAppLink(phone: string, namaUsaha: string): string {
-  const pesan = `Halo ${namaUsaha}, saya menemukan usaha Anda di E-Katalog UMKM Desa Jahiang (KKN 130 UNSIL). Saya ingin bertanya mengenai produk dan pemesanan.`;
-  return `https://wa.me/${phone}?text=${encodeURIComponent(pesan)}`;
-}
-
 export type SortOption = 'unggulan' | 'nama-asc' | 'harga-termurah';
 
 export function getMinPrice(kisaranHarga: string): number {
@@ -451,8 +446,42 @@ export function getMinPrice(kisaranHarga: string): number {
   return Number.isNaN(parsed) ? Number.MAX_SAFE_INTEGER : parsed;
 }
 
+/**
+ * Normalisasi nomor WhatsApp: hanya mengizinkan digit 0-9 dan mengubah awalan 08 -> 628.
+ */
+export function normalizeWhatsAppPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('0')) {
+    return `62${digits.slice(1)}`;
+  }
+  return digits;
+}
+
+/**
+ * Validasi URL eksternal: hanya mengizinkan URL valid berprotokol https://
+ * (memblokir javascript:, data:, http:, atau URL rusak).
+ */
+export function getSafeHttpsUrl(rawUrl?: string): string | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function buildWhatsAppLink(phone: string, namaUsaha: string): string {
+  const cleanPhone = normalizeWhatsAppPhone(phone);
+  const pesan = `Halo ${namaUsaha}, saya menemukan usaha Anda di E-Katalog UMKM Desa Jahiang (KKN 130 UNSIL). Saya ingin bertanya mengenai produk dan pemesanan.`;
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(pesan)}`;
+}
+
 export function buildAdminWhatsAppLink(phone: string): string {
+  const cleanPhone = normalizeWhatsAppPhone(phone);
   const pesan =
     'Halo Tim KKN 130 Desa Jahiang, saya ingin mendaftarkan atau memperbarui data UMKM saya di E-Katalog Desa Jahiang.';
-  return `https://wa.me/${phone}?text=${encodeURIComponent(pesan)}`;
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(pesan)}`;
 }

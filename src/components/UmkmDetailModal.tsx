@@ -17,6 +17,7 @@ import {
 import {
   buildWhatsAppLink,
   getNamaKategori,
+  getSafeHttpsUrl,
   type UmkmItem,
 } from '../data/umkmData';
 import { UmkmVisual } from './UmkmVisual';
@@ -145,6 +146,9 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
   };
 
   const currentPhoto = photos[activePhotoIndex] ?? umkm.foto;
+  const safeShopeeUrl = getSafeHttpsUrl(umkm.shopeeUrl);
+  const safeTiktokUrl = getSafeHttpsUrl(umkm.tiktokShopUrl);
+  const safeMapsUrl = getSafeHttpsUrl(umkm.googleMapsUrl);
 
   return (
     <div
@@ -413,9 +417,9 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
 
             {/* Saluran Sekunder (Seragam M3 Outlined agar tidak bersaing dengan WhatsApp) */}
             <div className="flex flex-wrap gap-2.5 pb-2">
-              {umkm.shopeeUrl && (
+              {safeShopeeUrl && (
                 <a
-                  href={umkm.shopeeUrl}
+                  href={safeShopeeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 min-w-[130px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#1B5E3C] bg-white hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
@@ -425,9 +429,9 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                 </a>
               )}
 
-              {umkm.tiktokShopUrl && (
+              {safeTiktokUrl && (
                 <a
-                  href={umkm.tiktokShopUrl}
+                  href={safeTiktokUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 min-w-[130px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#1B5E3C] bg-white hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
@@ -437,16 +441,18 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                 </a>
               )}
 
-              <a
-                href={umkm.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 min-w-[150px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#1B5E3C] bg-white hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
-              >
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                <span>Google Maps</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              {safeMapsUrl && (
+                <a
+                  href={safeMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-w-[150px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#1B5E3C] bg-white hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+                >
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                  <span>Google Maps</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
             </div>
           </div>
         </div>

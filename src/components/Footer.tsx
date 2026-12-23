@@ -1,8 +1,13 @@
 import { ArrowUp, Instagram, MapPin, MessageCircle } from 'lucide-react';
-import { KONTAK_DESA, buildAdminWhatsAppLink } from '../data/umkmData';
+import {
+  KONTAK_DESA,
+  buildAdminWhatsAppLink,
+  getSafeHttpsUrl,
+} from '../data/umkmData';
 import { DesaJahiangLogo, VillageLogo } from './VillageLogo';
 
 export function Footer() {
+  const safeInstagramUrl = getSafeHttpsUrl(KONTAK_DESA.instagramUrl);
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -73,15 +78,17 @@ export function Footer() {
             <h3 className="text-sm font-semibold text-[#F7DC7E]">Kontak</h3>
 
             <div className="flex flex-col items-start gap-1">
-              <a
-                href={KONTAK_DESA.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#F7F5EE] hover:text-[#F7DC7E] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7DC7E]"
-              >
-                <Instagram className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{KONTAK_DESA.instagramHandle}</span>
-              </a>
+              {safeInstagramUrl && (
+                <a
+                  href={safeInstagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#F7F5EE] hover:text-[#F7DC7E] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7DC7E]"
+                >
+                  <Instagram className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{KONTAK_DESA.instagramHandle}</span>
+                </a>
+              )}
 
               <a
                 href={buildAdminWhatsAppLink(KONTAK_DESA.whatsappAdmin)}
