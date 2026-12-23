@@ -62,6 +62,35 @@ input[type="search"]::-webkit-search-decoration {
   display: none;
 }
 
+/* Animasi transisi halus M3 untuk modal & bottom sheet */
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.animate-modal-sheet {
+  animation: modalSheetIn 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

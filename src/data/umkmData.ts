@@ -58,6 +58,8 @@ export interface UmkmItem {
   unggulan?: boolean;
   /** Hasil import gambar lokal atau path public (opsional; fallback SVG otomatis jika kosong/error) */
   foto?: string;
+  /** Foto tambahan untuk galeri di modal detail (opsional, mis. 2-4 foto produk/tempat usaha) */
+  galeri?: string[];
   fallbackTema: FallbackTema;
   /** 1 kalimat pendek untuk tampilan kartu katalog (maks. ~90 karakter agar mudah dipindai) */
   deskripsiSingkat: string;
@@ -438,6 +440,15 @@ export function getNamaKategoriPendek(id: KategoriId): string {
 export function buildWhatsAppLink(phone: string, namaUsaha: string): string {
   const pesan = `Halo ${namaUsaha}, saya menemukan usaha Anda di E-Katalog UMKM Desa Jahiang (KKN 130 UNSIL). Saya ingin bertanya mengenai produk dan pemesanan.`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(pesan)}`;
+}
+
+export type SortOption = 'unggulan' | 'nama-asc' | 'harga-termurah';
+
+export function getMinPrice(kisaranHarga: string): number {
+  const match = kisaranHarga.match(/\d[\d.]*/);
+  if (!match) return Number.MAX_SAFE_INTEGER;
+  const parsed = Number(match[0].replace(/\./g, ''));
+  return Number.isNaN(parsed) ? Number.MAX_SAFE_INTEGER : parsed;
 }
 
 export function buildAdminWhatsAppLink(phone: string): string {

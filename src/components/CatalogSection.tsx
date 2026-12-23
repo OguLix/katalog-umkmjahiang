@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   Check,
   ChevronDown,
   MessageCircle,
@@ -16,6 +17,7 @@ import {
   getNamaKategoriPendek,
   type KategoriId,
   type NamaDusun,
+  type SortOption,
   type UmkmItem,
 } from '../data/umkmData';
 import { UmkmVisual } from './UmkmVisual';
@@ -27,6 +29,10 @@ interface CatalogSectionProps {
   onCategoryChange: (kategori: KategoriId | 'semua') => void;
   selectedDusun: NamaDusun | 'semua';
   onDusunChange: (dusun: NamaDusun | 'semua') => void;
+  onlyUnggulan: boolean;
+  onOnlyUnggulanChange: (value: boolean) => void;
+  sortBy: SortOption;
+  onSortByChange: (value: SortOption) => void;
   filteredUmkm: UmkmItem[];
   onResetFilters: () => void;
   onSelectUmkm: (umkm: UmkmItem) => void;
@@ -39,6 +45,10 @@ export function CatalogSection({
   onCategoryChange,
   selectedDusun,
   onDusunChange,
+  onlyUnggulan,
+  onOnlyUnggulanChange,
+  sortBy,
+  onSortByChange,
   filteredUmkm,
   onResetFilters,
   onSelectUmkm,
@@ -46,15 +56,26 @@ export function CatalogSection({
   const hasActiveFilter =
     searchQuery.trim().length > 0 ||
     selectedCategory !== 'semua' ||
-    selectedDusun !== 'semua';
+    selectedDusun !== 'semua' ||
+    onlyUnggulan ||
+    sortBy !== 'unggulan';
 
   const getCountForCategory = (kat: KategoriId | 'semua') =>
     UMKM_LIST.filter((item) => {
       const matchesKat = kat === 'semua' || item.kategori === kat;
       const matchesDusun =
         selectedDusun === 'semua' || item.dusun === selectedDusun;
-      return matchesKat && matchesDusun;
+      const matchesUnggulan = !onlyUnggulan || Boolean(item.unggulan);
+      return matchesKat && matchesDusun && matchesUnggulan;
     }).length;
+
+  const unggulanCount = UMKM_LIST.filter((item) => {
+    const matchesKat =
+      selectedCategory === 'semua' || item.kategori === selectedCategory;
+    const matchesDusun =
+      selectedDusun === 'semua' || item.dusun === selectedDusun;
+    return matchesKat && matchesDusun && Boolean(item.unggulan);
+  }).length;
 
   return (
     <section id="katalog" className="py-12 sm:py-16 bg-[#F7F5EE]">
@@ -153,8 +174,8 @@ export function CatalogSection({
             </div>
           </div>
 
-          {/* M3 Filter Chips: 1 baris geser horizontal di mobile, wrap rapi di layar lebih lebar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-[#E2DDD0]/80">
+          {/* M3 Filter Chips + Urutkan */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-[#E2DDD0]/80">
             <div
               role="group"
               aria-label="Filter kategori UMKM"
@@ -175,18 +196,68 @@ export function CatalogSection({
                   onClick={() => onCategoryChange(kat.id)}
                 />
               ))}
-            </div>
 
-            {hasActiveFilter && (
               <button
                 type="button"
-                onClick={onResetFilters}
-                className="self-start sm:self-auto min-h-[44px] inline-flex items-center gap-1.5 px-2.5 text-sm font-semibold text-[#A64B17] hover:text-[#8F3F12] hover:bg-[#EFECE2] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+                onClick={() => onOnlyUnggulanChange(!onlyUnggulan)}
+                aria-pressed={onlyUnggulan}
+                className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] ${
+                  onlyUnggulan
+                    ? 'bg-[#E3EFE8] text-[#14482E] border-[#1B5E3C] font-semibold'
+                    : 'bg-[#F7F5EE] text-[#1F2922] border-[#E2DDD0] hover:bg-[#EFECE2] hover:border-[#8C8577]'
+                }`}
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Reset</span>
+                <Star
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    onlyUnggulan
+                      ? 'fill-[#14482E] text-[#14482E]'
+                      : 'text-[#A64B17]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>Unggulan</span>
+                <span className="text-xs opacity-80 tabular-nums">
+                  ({unggulanCount})
+                </span>
               </button>
-            )}
+            </div>
+
+            <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+              <div className="relative">
+                <label htmlFor="urutkan-umkm" className="sr-only">
+                  Urutkan daftar UMKM
+                </label>
+                <ArrowUpDown
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#4A554E]"
+                  aria-hidden="true"
+                />
+                <select
+                  id="urutkan-umkm"
+                  value={sortBy}
+                  onChange={(e) => onSortByChange(e.target.value as SortOption)}
+                  className="h-11 pl-8 pr-8 text-sm font-medium text-[#1F2922] bg-[#F7F5EE] border border-[#E2DDD0] rounded-lg appearance-none focus:outline-none focus:bg-white focus:border-[#1B5E3C] focus:ring-2 focus:ring-[#1B5E3C]/20 transition-colors"
+                >
+                  <option value="unggulan">Urutkan: Unggulan</option>
+                  <option value="nama-asc">Nama: A - Z</option>
+                  <option value="harga-termurah">Harga: Termurah</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4A554E]"
+                  aria-hidden="true"
+                />
+              </div>
+
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={onResetFilters}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-2.5 text-sm font-semibold text-[#A64B17] hover:text-[#8F3F12] hover:bg-[#EFECE2] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

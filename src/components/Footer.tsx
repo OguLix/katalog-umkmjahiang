@@ -1,6 +1,6 @@
 import { ArrowUp, Instagram, MapPin, MessageCircle } from 'lucide-react';
 import { KONTAK_DESA, buildAdminWhatsAppLink } from '../data/umkmData';
-import { VillageLogo } from './VillageLogo';
+import { DesaJahiangLogo, VillageLogo } from './VillageLogo';
 
 export function Footer() {
   const scrollToTop = () => {
@@ -16,7 +16,10 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-3">
-              <VillageLogo size="lg" variant="dark" />
+              <div className="flex items-center gap-2 shrink-0">
+                <DesaJahiangLogo size="lg" />
+                <VillageLogo size="lg" variant="dark" />
+              </div>
               <div>
                 <h2 className="font-display text-lg font-bold text-white">
                   {KONTAK_DESA.namaPortal}

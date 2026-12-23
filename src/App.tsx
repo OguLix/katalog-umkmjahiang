@@ -8,8 +8,10 @@ import { Navbar } from './components/Navbar';
 import { UmkmDetailModal } from './components/UmkmDetailModal';
 import {
   UMKM_LIST,
+  getMinPrice,
   type KategoriId,
   type NamaDusun,
+  type SortOption,
   type UmkmItem,
 } from './data/umkmData';
 
@@ -28,6 +30,8 @@ export default function App() {
   const [selectedDusun, setSelectedDusun] = useState<NamaDusun | 'semua'>(
     'semua'
   );
+  const [onlyUnggulan, setOnlyUnggulan] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>('unggulan');
   const [activeUmkm, setActiveUmkm] = useState<UmkmItem | null>(
     getInitialUmkmFromUrl
   );
@@ -54,13 +58,14 @@ export default function App() {
   const filteredUmkm = useMemo(() => {
     const keyword = searchQuery.trim().toLowerCase();
 
-    return UMKM_LIST.filter((item) => {
+    const filtered = UMKM_LIST.filter((item) => {
       const matchesCategory =
         selectedCategory === 'semua' || item.kategori === selectedCategory;
       const matchesDusun =
         selectedDusun === 'semua' || item.dusun === selectedDusun;
+      const matchesUnggulan = !onlyUnggulan || Boolean(item.unggulan);
 
-      if (!matchesCategory || !matchesDusun) {
+      if (!matchesCategory || !matchesDusun || !matchesUnggulan) {
         return false;
       }
 
@@ -80,7 +85,17 @@ export default function App() {
         produkMatch
       );
     });
-  }, [searchQuery, selectedCategory, selectedDusun]);
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'nama-asc') {
+        return a.namaUsaha.localeCompare(b.namaUsaha, 'id');
+      }
+      if (sortBy === 'harga-termurah') {
+        return getMinPrice(a.kisaranHarga) - getMinPrice(b.kisaranHarga);
+      }
+      return Number(Boolean(b.unggulan)) - Number(Boolean(a.unggulan));
+    });
+  }, [searchQuery, selectedCategory, selectedDusun, onlyUnggulan, sortBy]);
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -90,9 +105,10 @@ export default function App() {
   };
 
   const handleSelectCategoryFromStrip = (kategori: KategoriId) => {
-    // Toggle off jika kategori aktif diklik ulang; selalu reset dusun & pencarian agar tidak menghasilkan 0 data
+    // Toggle off jika kategori aktif diklik ulang; selalu reset dusun, unggulan & pencarian agar tidak menghasilkan 0 data
     setSelectedCategory((prev) => (prev === kategori ? 'semua' : kategori));
     setSelectedDusun('semua');
+    setOnlyUnggulan(false);
     setSearchQuery('');
     scrollToSection('katalog');
   };
@@ -100,6 +116,7 @@ export default function App() {
   const handleSelectDusunFromSection = (dusun: NamaDusun) => {
     setSelectedDusun(dusun);
     setSelectedCategory('semua');
+    setOnlyUnggulan(false);
     setSearchQuery('');
     scrollToSection('katalog');
   };
@@ -108,6 +125,8 @@ export default function App() {
     setSearchQuery('');
     setSelectedCategory('semua');
     setSelectedDusun('semua');
+    setOnlyUnggulan(false);
+    setSortBy('unggulan');
   };
 
   return (
@@ -132,6 +151,10 @@ export default function App() {
           onCategoryChange={setSelectedCategory}
           selectedDusun={selectedDusun}
           onDusunChange={setSelectedDusun}
+          onlyUnggulan={onlyUnggulan}
+          onOnlyUnggulanChange={setOnlyUnggulan}
+          sortBy={sortBy}
+          onSortByChange={setSortBy}
           filteredUmkm={filteredUmkm}
           onResetFilters={handleResetFilters}
           onSelectUmkm={setActiveUmkm}

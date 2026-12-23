@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
   Link2,
@@ -29,12 +31,22 @@ const FOCUSABLE_SELECTOR =
 
 export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
   const [copied, setCopied] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
+  const photos = useMemo(() => {
+    if (!umkm) return [];
+    const list = [umkm.foto, ...(umkm.galeri ?? [])].filter(
+      (src): src is string => Boolean(src && src.trim().length > 0)
+    );
+    return Array.from(new Set(list));
+  }, [umkm]);
+
   useEffect(() => {
     setCopied(false);
+    setActivePhotoIndex(0);
   }, [umkm?.id]);
 
   useEffect(() => {
@@ -54,6 +66,23 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
         event.preventDefault();
         onClose();
         return;
+      }
+
+      if (photos.length > 1) {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          setActivePhotoIndex((prev) =>
+            prev === 0 ? photos.length - 1 : prev - 1
+          );
+          return;
+        }
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          setActivePhotoIndex((prev) =>
+            prev === photos.length - 1 ? 0 : prev + 1
+          );
+          return;
+        }
       }
 
       if (event.key === 'Tab' && dialogRef.current) {
@@ -86,7 +115,7 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
       window.removeEventListener('keydown', handleKeyDown);
       lastFocusedRef.current?.focus();
     };
-  }, [umkm, onClose]);
+  }, [umkm, onClose, photos.length]);
 
   if (!umkm) return null;
 
@@ -115,9 +144,11 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
     }
   };
 
+  const currentPhoto = photos[activePhotoIndex] ?? umkm.foto;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-[#1F2922]/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-[#1F2922]/65 backdrop-blur-xs animate-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-umkm-title"
@@ -125,7 +156,7 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
     >
       <div
         ref={dialogRef}
-        className="relative w-full max-w-2xl max-h-[92dvh] flex flex-col bg-white border border-[#E2DDD0] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden"
+        className="relative w-full max-w-2xl max-h-[92dvh] flex flex-col bg-white border border-[#E2DDD0] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden animate-modal-sheet"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Indikator drag-handle khusus mobile bottom sheet */}
@@ -192,8 +223,12 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
         <div className="flex-1 overflow-y-auto">
           <div className="relative aspect-[16/10] w-full bg-[#EDE9DC]">
             <UmkmVisual
-              foto={umkm.foto}
-              alt={`Foto produk ${umkm.namaUsaha}`}
+              foto={currentPhoto}
+              alt={`Foto produk ${umkm.namaUsaha}${
+                photos.length > 1
+                  ? ` (${activePhotoIndex + 1} dari ${photos.length})`
+                  : ''
+              }`}
               fallbackTema={umkm.fallbackTema}
               namaUsaha={umkm.namaUsaha}
               className="w-full h-full"
@@ -207,7 +242,73 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                 <span>Unggulan</span>
               </span>
             )}
+
+            {photos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePhotoIndex((prev) =>
+                      prev === 0 ? photos.length - 1 : prev - 1
+                    )
+                  }
+                  aria-label="Foto sebelumnya"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 h-11 w-11 inline-flex items-center justify-center rounded-full bg-white/90 hover:bg-white text-[#1F2922] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePhotoIndex((prev) =>
+                      prev === photos.length - 1 ? 0 : prev + 1
+                    )
+                  }
+                  aria-label="Foto berikutnya"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 inline-flex items-center justify-center rounded-full bg-white/90 hover:bg-white text-[#1F2922] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+
+                <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-[#1F2922]/80 text-[#F7F5EE] text-xs font-semibold tabular-nums">
+                  {activePhotoIndex + 1} / {photos.length}
+                </span>
+              </>
+            )}
           </div>
+
+          {photos.length > 1 && (
+            <div
+              role="group"
+              aria-label="Pilihan foto galeri"
+              className="flex items-center gap-2 px-5 sm:px-6 pt-3 overflow-x-auto no-scrollbar"
+            >
+              {photos.map((src, index) => {
+                const isActive = index === activePhotoIndex;
+                return (
+                  <button
+                    key={src}
+                    type="button"
+                    onClick={() => setActivePhotoIndex(index)}
+                    aria-label={`Tampilkan foto ${index + 1}`}
+                    aria-pressed={isActive}
+                    className={`h-14 w-20 shrink-0 rounded-lg overflow-hidden border-2 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] ${
+                      isActive
+                        ? 'border-[#1B5E3C] opacity-100'
+                        : 'border-transparent opacity-65 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={src}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="p-5 sm:p-6 space-y-5">
             <div>

@@ -1,11 +1,43 @@
 import { useEffect, useState } from 'react';
 
 export const DEFAULT_LOGO_SRC = `${import.meta.env.BASE_URL}images/logo-kkn130.png`;
+export const DESA_JAHIANG_LOGO_SRC = `${import.meta.env.BASE_URL}images/logo-desa-jahiang.png`;
 
 interface VillageLogoProps {
   logoSrc?: string;
   size?: 'sm' | 'md' | 'lg';
   variant?: 'light' | 'dark';
+}
+
+export function DesaJahiangLogo({
+  logoSrc = DESA_JAHIANG_LOGO_SRC,
+  size = 'md',
+}: {
+  logoSrc?: string;
+  size?: 'sm' | 'md' | 'lg';
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [logoSrc]);
+
+  const sizeClass =
+    size === 'sm' ? 'h-9 w-auto' : size === 'lg' ? 'h-12 w-auto' : 'h-10 w-auto';
+
+  if (imgError) return null;
+
+  return (
+    <img
+      src={logoSrc}
+      alt="Logo Resmi Desa Jahiang"
+      width={240}
+      height={296}
+      decoding="async"
+      onError={() => setImgError(true)}
+      className={`${sizeClass} shrink-0 object-contain`}
+    />
+  );
 }
 
 export function VillageLogo({
