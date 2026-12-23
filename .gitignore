@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+.dev.vars
+.vercel/
+.wrangler/
+*.local
+*.enc.json

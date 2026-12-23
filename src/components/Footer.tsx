@@ -1,8 +1,12 @@
-import { ArrowUp, Instagram, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowUp, Instagram, Lock, MapPin, MessageCircle } from 'lucide-react';
 import { KONTAK_DESA, buildAdminWhatsAppLink } from '../data/umkmData';
-import { VillageLogo } from './VillageLogo';
+import { DesaJahiangLogo, VillageLogo } from './VillageLogo';
 
-export function Footer() {
+interface FooterProps {
+  onOpenAdmin: () => void;
+}
+
+export function Footer({ onOpenAdmin }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -16,7 +20,10 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-3">
-              <VillageLogo size="lg" variant="dark" />
+              <div className="flex items-center gap-2 shrink-0">
+                <DesaJahiangLogo size="lg" />
+                <VillageLogo size="lg" variant="dark" />
+              </div>
               <div>
                 <h2 className="font-display text-lg font-bold text-white">
                   {KONTAK_DESA.namaPortal}
@@ -107,7 +114,20 @@ export function Footer() {
 
         <div className="mt-10 pt-5 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#F7F5EE]/85">
           <p>© 2026 UMKM Desa Jahiang · KKN Tematik 130 UNSIL.</p>
-          <p>Kec. Salawu, Kab. Tasikmalaya, Jawa Barat.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <span>Kec. Salawu, Kab. Tasikmalaya, Jawa Barat.</span>
+            <a
+              href="/admin"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenAdmin();
+              }}
+              className="inline-flex items-center gap-1 text-[#F7DC7E] hover:text-white hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7DC7E]"
+            >
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              <span>Admin Desa</span>
+            </a>
+          </div>
         </div>
       </div>
     </footer>

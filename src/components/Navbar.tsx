@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { VillageLogo } from './VillageLogo';
+import { DesaJahiangLogo, VillageLogo } from './VillageLogo';
 
 interface NavLinkItem {
   id: string;
@@ -98,7 +98,10 @@ export function Navbar({ onExploreClick }: NavbarProps) {
           }}
           className="flex items-center gap-2.5 shrink-0 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
         >
-          <VillageLogo size="md" />
+          <div className="flex items-center gap-1.5 shrink-0">
+            <DesaJahiangLogo size="md" />
+            <VillageLogo size="md" />
+          </div>
           <div className="leading-tight">
             <span className="block font-display text-base sm:text-lg font-semibold text-[#1B5E3C] tracking-tight whitespace-nowrap">
               UMKM Desa Jahiang

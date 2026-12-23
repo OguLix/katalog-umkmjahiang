@@ -10,8 +10,6 @@ import {
 import {
   DUSUN_LIST,
   KATEGORI_LIST,
-  STATUS_DATA_SEMENTARA,
-  UMKM_LIST,
   buildWhatsAppLink,
   getNamaKategoriPendek,
   type KategoriId,
@@ -21,6 +19,8 @@ import {
 import { UmkmVisual } from './UmkmVisual';
 
 interface CatalogSectionProps {
+  allUmkm: UmkmItem[];
+  isSampleData: boolean;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   selectedCategory: KategoriId | 'semua';
@@ -33,6 +33,8 @@ interface CatalogSectionProps {
 }
 
 export function CatalogSection({
+  allUmkm,
+  isSampleData,
   searchQuery,
   onSearchChange,
   selectedCategory,
@@ -49,7 +51,7 @@ export function CatalogSection({
     selectedDusun !== 'semua';
 
   const getCountForCategory = (kat: KategoriId | 'semua') =>
-    UMKM_LIST.filter((item) => {
+    allUmkm.filter((item) => {
       const matchesKat = kat === 'semua' || item.kategori === kat;
       const matchesDusun =
         selectedDusun === 'semua' || item.dusun === selectedDusun;
@@ -80,14 +82,14 @@ export function CatalogSection({
             </strong>{' '}
             dari{' '}
             <strong className="font-semibold text-[#1F2922]">
-              {UMKM_LIST.length}
+              {allUmkm.length}
             </strong>{' '}
             UMKM
           </p>
         </div>
 
-        {/* Catatan Data Sementara (transparan, otomatis hilang saat STATUS_DATA_SEMENTARA = false) */}
-        {STATUS_DATA_SEMENTARA && (
+        {/* Catatan Data Sementara (otomatis hilang setelah terhubung ke database produksi) */}
+        {isSampleData && (
           <p className="mt-3 text-xs text-[#4A554E] bg-[#EFECE2] border border-[#E2DDD0] rounded-lg px-3.5 py-2 inline-block">
             Menampilkan data contoh sementara. Profil, foto, dan kontak asli
             akan diperbarui setelah pendataan lapangan selesai.

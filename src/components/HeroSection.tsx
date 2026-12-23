@@ -1,15 +1,18 @@
 import { ArrowRight, MapPin } from 'lucide-react';
-import { STATISTIK_DESA, VILLAGE_ASSETS } from '../data/umkmData';
+import { buildStatistikDesa, VILLAGE_ASSETS } from '../data/umkmData';
 
 interface HeroSectionProps {
+  totalUmkmCount: number;
   onExploreCatalog: () => void;
   onExploreDusun: () => void;
 }
 
 export function HeroSection({
+  totalUmkmCount,
   onExploreCatalog,
   onExploreDusun,
 }: HeroSectionProps) {
+  const statistik = buildStatistikDesa(totalUmkmCount);
   return (
     <section
       id="beranda"
@@ -59,7 +62,7 @@ export function HeroSection({
 
             {/* Ringkasan Statistik Kompak (Otomatis dari Data) */}
             <dl className="mt-8 pt-6 border-t border-[#E2DDD0] grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4">
-              {STATISTIK_DESA.map((stat) => (
+              {statistik.map((stat) => (
                 <div key={stat.label}>
                   <dd className="font-display text-2xl sm:text-[1.75rem] font-bold text-[#1B5E3C] tabular-nums leading-none">
                     {stat.angka}

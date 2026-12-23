@@ -6,11 +6,12 @@ import {
 } from 'lucide-react';
 import {
   KATEGORI_LIST,
-  UMKM_LIST,
   type KategoriId,
+  type UmkmItem,
 } from '../data/umkmData';
 
 interface AboutAndCategoriesProps {
+  allUmkm: UmkmItem[];
   activeCategory: KategoriId | 'semua';
   onSelectCategory: (kategori: KategoriId) => void;
 }
@@ -23,11 +24,12 @@ const CATEGORY_ICON_MAP: Record<KategoriId, typeof UtensilsCrossed> = {
 };
 
 export function AboutAndCategories({
+  allUmkm,
   activeCategory,
   onSelectCategory,
 }: AboutAndCategoriesProps) {
   const countByCategory = (id: KategoriId) =>
-    UMKM_LIST.filter((item) => item.kategori === id).length;
+    allUmkm.filter((item) => item.kategori === id).length;
 
   return (
     <section

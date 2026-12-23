@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { AboutAndCategories } from './components/AboutAndCategories';
 import { CatalogSection } from './components/CatalogSection';
 import { Footer } from './components/Footer';
@@ -7,20 +14,32 @@ import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { UmkmDetailModal } from './components/UmkmDetailModal';
 import {
+  attachBundledPhotoFallback,
+  STATUS_DATA_SEMENTARA,
   UMKM_LIST,
   type KategoriId,
   type NamaDusun,
   type UmkmItem,
 } from './data/umkmData';
+import { apiClient } from './services/apiClient';
 
-function getInitialUmkmFromUrl(): UmkmItem | null {
+const LazyAdminApp = lazy(() => import('./admin/AdminApp'));
+
+function isCurrentPathAdmin(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /^\/admin(\/|$)/.test(window.location.pathname);
+}
+
+function getUmkmIdFromUrl(): string | null {
   if (typeof window === 'undefined') return null;
-  const umkmId = new URLSearchParams(window.location.search).get('umkm');
-  if (!umkmId) return null;
-  return UMKM_LIST.find((item) => item.id === umkmId) ?? null;
+  return new URLSearchParams(window.location.search).get('umkm');
 }
 
 export default function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState(isCurrentPathAdmin);
+  const [umkmItems, setUmkmItems] = useState<UmkmItem[]>(UMKM_LIST);
+  const [isSampleData, setIsSampleData] = useState(STATUS_DATA_SEMENTARA);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<
     KategoriId | 'semua'
@@ -28,33 +47,65 @@ export default function App() {
   const [selectedDusun, setSelectedDusun] = useState<NamaDusun | 'semua'>(
     'semua'
   );
-  const [activeUmkm, setActiveUmkm] = useState<UmkmItem | null>(
-    getInitialUmkmFromUrl
+  const [activeUmkmId, setActiveUmkmId] = useState<string | null>(
+    getUmkmIdFromUrl
   );
+
+  const activeUmkm = useMemo(
+    () =>
+      activeUmkmId
+        ? umkmItems.find((item) => item.id === activeUmkmId) ?? null
+        : null,
+    [activeUmkmId, umkmItems]
+  );
+
+  const refreshPublicCatalog = useCallback(async () => {
+    try {
+      const res = await apiClient.getPublicUmkm();
+      setUmkmItems(res.items.map(attachBundledPhotoFallback));
+      setIsSampleData(
+        res.storageMode !== 'supabase' || Boolean(res.isSampleFallback)
+      );
+    } catch {
+      // Tetap gunakan UMKM_LIST lokal bila dijalankan sebagai static preview murni
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshPublicCatalog();
+  }, [refreshPublicCatalog]);
 
   useEffect(() => {
     const handlePopState = () => {
-      setActiveUmkm(getInitialUmkmFromUrl());
+      setIsAdminRoute(isCurrentPathAdmin());
+      setActiveUmkmId(getUmkmIdFromUrl());
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Sinkronkan URL query ?umkm=... agar profil bisa dibagikan langsung
+  // Sinkronkan URL query ?umkm=... pada halaman katalog publik
   useEffect(() => {
+    if (isAdminRoute) return;
     const url = new URL(window.location.href);
-    if (activeUmkm) {
-      url.searchParams.set('umkm', activeUmkm.id);
+    if (activeUmkmId) {
+      url.searchParams.set('umkm', activeUmkmId);
     } else {
       url.searchParams.delete('umkm');
     }
     window.history.replaceState({}, '', url.toString());
-  }, [activeUmkm]);
+  }, [activeUmkmId, isAdminRoute]);
+
+  const navigateTo = (targetPath: '/' | '/admin') => {
+    window.history.pushState({}, '', targetPath);
+    setIsAdminRoute(targetPath === '/admin');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
 
   const filteredUmkm = useMemo(() => {
     const keyword = searchQuery.trim().toLowerCase();
 
-    return UMKM_LIST.filter((item) => {
+    return umkmItems.filter((item) => {
       const matchesCategory =
         selectedCategory === 'semua' || item.kategori === selectedCategory;
       const matchesDusun =
@@ -80,7 +131,7 @@ export default function App() {
         produkMatch
       );
     });
-  }, [searchQuery, selectedCategory, selectedDusun]);
+  }, [umkmItems, searchQuery, selectedCategory, selectedDusun]);
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -90,7 +141,6 @@ export default function App() {
   };
 
   const handleSelectCategoryFromStrip = (kategori: KategoriId) => {
-    // Toggle off jika kategori aktif diklik ulang; selalu reset dusun & pencarian agar tidak menghasilkan 0 data
     setSelectedCategory((prev) => (prev === kategori ? 'semua' : kategori));
     setSelectedDusun('semua');
     setSearchQuery('');
@@ -110,22 +160,54 @@ export default function App() {
     setSelectedDusun('semua');
   };
 
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#F7F5EE] flex items-center justify-center p-6">
+            <p className="text-sm font-semibold text-[#1B5E3C]">
+              Memuat Dashboard Admin Desa Jahiang...
+            </p>
+          </div>
+        }
+      >
+        <LazyAdminApp
+          onBackToCatalog={() => {
+            void refreshPublicCatalog();
+            navigateTo('/');
+          }}
+          onCatalogMutated={() => {
+            void refreshPublicCatalog();
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F5EE] text-[#1F2922]">
       <Navbar onExploreClick={() => scrollToSection('katalog')} />
 
-      <main id="konten-utama" tabIndex={-1} className="flex-1 focus:outline-none">
+      <main
+        id="konten-utama"
+        tabIndex={-1}
+        className="flex-1 focus:outline-none"
+      >
         <HeroSection
+          totalUmkmCount={umkmItems.length}
           onExploreCatalog={() => scrollToSection('katalog')}
           onExploreDusun={() => scrollToSection('dusun')}
         />
 
         <AboutAndCategories
+          allUmkm={umkmItems}
           activeCategory={selectedCategory}
           onSelectCategory={handleSelectCategoryFromStrip}
         />
 
         <CatalogSection
+          allUmkm={umkmItems}
+          isSampleData={isSampleData}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           selectedCategory={selectedCategory}
@@ -134,20 +216,21 @@ export default function App() {
           onDusunChange={setSelectedDusun}
           filteredUmkm={filteredUmkm}
           onResetFilters={handleResetFilters}
-          onSelectUmkm={setActiveUmkm}
+          onSelectUmkm={(umkm) => setActiveUmkmId(umkm.id)}
         />
 
         <HamletAndMapSection
+          allUmkm={umkmItems}
           selectedDusun={selectedDusun}
           onSelectDusun={handleSelectDusunFromSection}
         />
       </main>
 
-      <Footer />
+      <Footer onOpenAdmin={() => navigateTo('/admin')} />
 
       <UmkmDetailModal
         umkm={activeUmkm}
-        onClose={() => setActiveUmkm(null)}
+        onClose={() => setActiveUmkmId(null)}
       />
     </div>
   );

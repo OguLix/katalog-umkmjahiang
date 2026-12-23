@@ -3,16 +3,18 @@ import { ArrowRight, ChevronRight, ExternalLink, MapPin } from 'lucide-react';
 import {
   DUSUN_LIST,
   KONTAK_DESA,
-  UMKM_LIST,
   type NamaDusun,
+  type UmkmItem,
 } from '../data/umkmData';
 
 interface HamletAndMapSectionProps {
+  allUmkm: UmkmItem[];
   selectedDusun: NamaDusun | 'semua';
   onSelectDusun: (dusun: NamaDusun) => void;
 }
 
 export function HamletAndMapSection({
+  allUmkm,
   selectedDusun,
   onSelectDusun,
 }: HamletAndMapSectionProps) {
@@ -27,7 +29,7 @@ export function HamletAndMapSection({
   }, [selectedDusun]);
 
   const getCatalogCount = (dusunNama: NamaDusun) =>
-    UMKM_LIST.filter((item) => item.dusun === dusunNama).length;
+    allUmkm.filter((item) => item.dusun === dusunNama).length;
 
   const activeDusun =
     DUSUN_LIST.find((d) => d.nama === focusedDusunName) ?? DUSUN_LIST[0];

@@ -1,0 +1,2 @@
+# Cloudflare Pages SPA fallback (Functions di /api/* dieksekusi lebih dulu secara otomatis)
+/* /index.html 200
