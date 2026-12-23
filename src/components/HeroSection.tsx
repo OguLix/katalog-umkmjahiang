@@ -3,163 +3,124 @@ import { STATISTIK_DESA, VILLAGE_ASSETS } from '../data/umkmData';
 
 interface HeroSectionProps {
   onExploreCatalog: () => void;
-  onExploreAbout: () => void;
+  onExploreDusun: () => void;
 }
 
 export function HeroSection({
   onExploreCatalog,
-  onExploreAbout,
+  onExploreDusun,
 }: HeroSectionProps) {
   return (
     <section
       id="beranda"
-      className="relative overflow-hidden bg-[#F7F5EE] pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20"
+      className="bg-[#F7F5EE] pt-6 pb-8 sm:pt-10 sm:pb-12"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Split Hero 2 Kolom Seimbang */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          {/* Sisi Kiri: Narasi & CTA */}
-          <div className="lg:col-span-6 flex flex-col justify-center">
-            <p className="text-xs sm:text-sm font-semibold text-[#D97736] mb-4">
-              Program Utama KKN Tematik 130 Universitas Siliwangi 2026
-            </p>
-
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Kolom Kiri: Pesan Utama Singkat & Hierarki CTA M3 */}
+          <div className="lg:col-span-6">
             <h1
-              className="font-display font-bold text-[#1B5E3C] tracking-tight leading-[1.12] [text-wrap:balance]"
-              style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.5rem)' }}
+              className="font-display font-bold text-[#1B5E3C] tracking-tight leading-[1.1] [text-wrap:balance]"
+              style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
             >
-              Maju Bersama Produk Lokal Desa Jahiang
+              Produk Lokal Warga Desa Jahiang
             </h1>
 
-            <p className="mt-5 text-base sm:text-lg text-[#4A554E] leading-relaxed max-w-xl">
-              Portal informasi dan e-katalog digital Usaha Mikro, Kecil, dan
-              Menengah (UMKM) asli warga Desa Jahiang, Kecamatan Salawu,
-              Kabupaten Tasikmalaya. Temukan cita rasa kuliner tradisional,
-              anyaman bambu buatan tangan, hingga hasil bumi terbaik langsung
-              dari pelaku usaha desa.
+            <p className="mt-4 text-base sm:text-lg text-[#4A554E] leading-relaxed max-w-lg">
+              E-katalog resmi UMKM Kecamatan Salawu, Tasikmalaya. Pilih produk
+              kuliner, anyaman bambu, hasil bumi, atau jasa warga dan hubungi
+              pemiliknya langsung via WhatsApp.
             </p>
 
-            <div className="mt-4 flex items-center gap-2 text-sm text-[#4A7C59] font-medium">
+            <div className="mt-3.5 flex items-center gap-1.5 text-sm font-medium text-[#3B6649]">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya, Jawa Barat</span>
+              <span>Kec. Salawu, Kab. Tasikmalaya, Jawa Barat</span>
             </div>
 
-            {/* 2 Tombol CTA */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            {/* M3 Button Hierarchy: 1 Filled Primary + 1 Outlined Secondary */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={onExploreCatalog}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base font-semibold text-white bg-[#1B5E3C] hover:bg-[#14482E] rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base font-semibold text-white bg-[#1B5E3C] hover:bg-[#14482E] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
               >
-                <span>Jelajahi Katalog UMKM</span>
+                <span>Jelajahi Katalog</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
-                onClick={onExploreAbout}
-                className="inline-flex items-center justify-center px-6 py-3 text-sm sm:text-base font-semibold text-[#1F2922] bg-[#EAB308] hover:bg-[#D9A306] rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
+                onClick={onExploreDusun}
+                className="min-h-[48px] inline-flex items-center justify-center px-6 py-3 text-sm sm:text-base font-semibold text-[#1B5E3C] bg-transparent hover:bg-[#E3EFE8] border border-[#1B5E3C] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
               >
-                Kenali Desa Jahiang
+                Sebaran Dusun
               </button>
             </div>
+
+            {/* Ringkasan Statistik Kompak (Otomatis dari Data) */}
+            <dl className="mt-8 pt-6 border-t border-[#E2DDD0] grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4">
+              {STATISTIK_DESA.map((stat) => (
+                <div key={stat.label}>
+                  <dd className="font-display text-2xl sm:text-[1.75rem] font-bold text-[#1B5E3C] tabular-nums leading-none">
+                    {stat.angka}
+                  </dd>
+                  <dt className="mt-1.5 text-xs font-medium text-[#4A554E]">
+                    {stat.label}
+                  </dt>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          {/* Sisi Kanan: Kolase Visual Estetik dengan Ornamen Lengkungan Organik */}
-          <div className="lg:col-span-6 relative flex items-center">
-            {/* Ornamen Lengkungan Organik Hijau Hutan & Terakota */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 520 460"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="pointer-events-none absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)]"
-            >
-              <path
-                d="M72 34 C190 -18 420 12 486 146 C532 242 482 402 350 436 C216 470 52 406 24 276 C-2 152 14 60 72 34 Z"
-                fill="#1B5E3C"
-                fillOpacity="0.08"
-              />
-              <path
-                d="M44 378 C118 446 286 452 426 392"
-                stroke="#D97736"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeOpacity="0.45"
-              />
-              <path
-                d="M362 22 C432 42 486 98 498 176"
-                stroke="#4A7C59"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeDasharray="6 8"
-                strokeOpacity="0.5"
-              />
-            </svg>
-
-            <div className="relative w-full grid grid-cols-12 gap-3.5 sm:gap-4">
-              {/* Foto Utama: Lanskap Desa Jahiang */}
+          {/* Kolom Kanan: Kolase Bersih Tanpa Ornamen Berlebihan */}
+          <div className="lg:col-span-6">
+            <div className="grid grid-cols-12 gap-3 sm:gap-3.5">
               <figure className="col-span-12 relative rounded-2xl overflow-hidden bg-[#EDE9DC] border border-[#E2DDD0] aspect-[16/10]">
                 <img
                   src={VILLAGE_ASSETS.heroLanskap}
-                  alt="Lanskap persawahan terasering dan rumpun bambu hijau Desa Jahiang, Kecamatan Salawu, Tasikmalaya"
-                  referrerPolicy="no-referrer"
+                  alt="Persawahan terasering dan rumpun bambu Desa Jahiang, Salawu, Tasikmalaya"
+                  width={1200}
+                  height={896}
+                  fetchPriority="high"
+                  decoding="sync"
                   className="w-full h-full object-cover"
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F2922]/85 via-[#1F2922]/35 to-transparent px-4 py-3 text-xs sm:text-sm font-medium text-[#F7F5EE]">
-                  Lanskap Hijau Pedesaan, Desa Jahiang, Salawu
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F2922]/85 via-[#1F2922]/35 to-transparent px-4 py-2.5 text-xs sm:text-sm font-medium text-[#F7F5EE]">
+                  Desa Jahiang, Salawu
                 </figcaption>
               </figure>
 
-              {/* Foto Pendukung 1: Kuliner Tradisional */}
               <figure className="col-span-6 relative rounded-2xl overflow-hidden bg-[#EDE9DC] border border-[#E2DDD0] aspect-[4/3]">
                 <img
                   src={VILLAGE_ASSETS.heroKuliner}
-                  alt="Sale pisang tradisional khas warga Desa Jahiang disajikan di atas daun pisang"
-                  referrerPolicy="no-referrer"
+                  alt="Sale pisang tradisional khas Desa Jahiang"
+                  width={960}
+                  height={717}
+                  loading="eager"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F2922]/85 via-[#1F2922]/35 to-transparent px-3.5 py-2.5 text-xs font-medium text-[#F7F5EE]">
-                  Kuliner Tradisional
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F2922]/85 via-[#1F2922]/35 to-transparent px-3.5 py-2 text-xs font-medium text-[#F7F5EE]">
+                  Kuliner Lokal
                 </figcaption>
               </figure>
 
-              {/* Foto Pendukung 2: Kerajinan Anyaman Bambu */}
               <figure className="col-span-6 relative rounded-2xl overflow-hidden bg-[#EDE9DC] border border-[#E2DDD0] aspect-[4/3]">
                 <img
                   src={VILLAGE_ASSETS.heroKerajinan}
-                  alt="Kerajinan anyaman bambu boboko dan nyiru hasil karya perajin Desa Jahiang"
-                  referrerPolicy="no-referrer"
+                  alt="Anyaman bambu karya perajin Desa Jahiang"
+                  width={960}
+                  height={717}
+                  loading="eager"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F2922]/85 via-[#1F2922]/35 to-transparent px-3.5 py-2.5 text-xs font-medium text-[#F7F5EE]">
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F2922]/85 via-[#1F2922]/35 to-transparent px-3.5 py-2 text-xs font-medium text-[#F7F5EE]">
                   Anyaman Bambu
                 </figcaption>
               </figure>
             </div>
           </div>
-        </div>
-
-        {/* Bar Statistik Ringkas (4 Kolom Full-Width di Bawah Hero) */}
-        <div className="mt-12 sm:mt-16 bg-white border border-[#E2DDD0] rounded-2xl">
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2DDD0]">
-            {STATISTIK_DESA.map((stat) => (
-              <div
-                key={stat.label}
-                className="px-6 py-5 sm:py-6 flex flex-col justify-between"
-              >
-                <dt className="text-xs font-semibold text-[#4A7C59] tracking-wide">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-[#1B5E3C] tabular-nums">
-                  {stat.angka}
-                </dd>
-                <dd className="mt-1.5 text-xs sm:text-sm text-[#4A554E] leading-snug">
-                  {stat.keterangan}
-                </dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </div>
     </section>

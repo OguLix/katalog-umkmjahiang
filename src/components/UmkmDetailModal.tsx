@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   Clock,
   ExternalLink,
+  Link2,
   MapPin,
   MessageCircle,
   ShoppingBag,
@@ -22,207 +24,303 @@ interface UmkmDetailModalProps {
   onClose: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
+  const [copied, setCopied] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [umkm?.id]);
+
   useEffect(() => {
     if (!umkm) return;
 
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    // Pindahkan fokus ke tombol tutup saat modal terbuka
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 0);
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (active === first || !dialogRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !dialogRef.current.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      lastFocusedRef.current?.focus();
     };
   }, [umkm, onClose]);
 
   if (!umkm) return null;
 
+  const handleCopyShareLink = async () => {
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.set('umkm', umkm.id);
+    shareUrl.hash = '';
+    const urlText = shareUrl.toString();
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(urlText);
+      } else {
+        const input = document.createElement('input');
+        input.value = urlText;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Fallback jika izin clipboard ditolak browser
+      window.prompt('Salin tautan UMKM ini:', urlText);
+    }
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#1F2922]/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-[#1F2922]/65 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-umkm-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-[#E2DDD0] rounded-2xl shadow-2xl"
+        ref={dialogRef}
+        className="relative w-full max-w-2xl max-h-[92dvh] flex flex-col bg-white border border-[#E2DDD0] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Tombol Tutup Sticky di Pojok Kanan Atas */}
-        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 py-3.5 bg-white/95 backdrop-blur-sm border-b border-[#E2DDD0]">
-          <div className="flex flex-wrap items-center gap-x-2 text-xs font-semibold min-w-0">
-            <span className="text-[#D97736] truncate">
+        {/* Indikator drag-handle khusus mobile bottom sheet */}
+        <div
+          aria-hidden="true"
+          className="sm:hidden flex justify-center pt-2.5 pb-0.5 bg-white shrink-0"
+        >
+          <span className="h-1 w-10 rounded-full bg-[#E2DDD0]" />
+        </div>
+
+        {/* Header Sticky */}
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 bg-white border-b border-[#E2DDD0] shrink-0">
+          <div className="flex flex-wrap items-center gap-x-1.5 text-xs font-semibold min-w-0">
+            <span className="text-[#A64B17] truncate">
               {getNamaKategori(umkm.kategori)}
             </span>
-            <span aria-hidden="true" className="text-[#4A554E]/45">
+            <span aria-hidden="true" className="text-[#4A554E]/60">
               ·
             </span>
-            <span className="text-[#4A7C59] whitespace-nowrap">
+            <span className="text-[#3B6649] whitespace-nowrap">
               {umkm.dusun}
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup jendela detail UMKM"
-            className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-[#1F2922] bg-[#F7F5EE] hover:bg-[#EDE9DC] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Visual Utama */}
-        <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full bg-[#EDE9DC]">
-          <UmkmVisual
-            foto={umkm.foto}
-            alt={`Foto produk ${umkm.namaUsaha}`}
-            fallbackTema={umkm.fallbackTema}
-            namaUsaha={umkm.namaUsaha}
-            className="w-full h-full"
-          />
-          {umkm.unggulan && (
-            <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 bg-[#EAB308] text-[#1F2922] px-3 py-1 rounded-md text-xs font-bold">
-              <Star className="h-3.5 w-3.5 fill-[#1F2922]" aria-hidden="true" />
-              <span>Produk Unggulan Desa</span>
-            </div>
-          )}
-        </div>
-
-        {/* Isi Detail */}
-        <div className="p-5 sm:p-7 space-y-6">
-          <div>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2
-                id="modal-umkm-title"
-                className="font-display text-2xl sm:text-3xl font-bold text-[#1B5E3C] leading-tight"
-              >
-                {umkm.namaUsaha}
-              </h2>
-              {umkm.tahunBerdiri && (
-                <span className="text-xs font-medium text-[#4A554E] tabular-nums">
-                  Berdiri sejak {umkm.tahunBerdiri}
-                </span>
-              )}
-            </div>
-            <p className="mt-3 text-sm sm:text-base text-[#4A554E] leading-relaxed">
-              {umkm.ceritaUsaha}
-            </p>
-          </div>
-
-          {/* Informasi Pemilik, Alamat & Jam Operasional */}
-          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-y border-[#E2DDD0]">
-            <div className="flex items-start gap-2.5">
-              <User
-                className="h-4 w-4 text-[#4A7C59] mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-[#4A554E]">
-                  Nama Pemilik
-                </dt>
-                <dd className="mt-0.5 text-sm font-semibold text-[#1F2922]">
-                  {umkm.namaPemilik}
-                </dd>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2.5">
-              <Clock
-                className="h-4 w-4 text-[#4A7C59] mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-[#4A554E]">
-                  Jam Operasional
-                </dt>
-                <dd className="mt-0.5 text-sm font-semibold text-[#1F2922]">
-                  {umkm.jamOperasional}
-                </dd>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2.5 sm:col-span-3 pt-2 sm:pt-3 border-t border-[#E2DDD0]/70">
-              <MapPin
-                className="h-4 w-4 text-[#D97736] mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-[#4A554E]">
-                  Alamat Lengkap
-                </dt>
-                <dd className="mt-0.5 text-sm font-medium text-[#1F2922]">
-                  {umkm.alamatLengkap}
-                </dd>
-              </div>
-            </div>
-          </dl>
-
-          {/* Daftar Produk Unggulan */}
-          <div>
-            <div className="flex items-baseline justify-between gap-3 mb-3">
-              <h3 className="font-display text-lg font-bold text-[#1F2922]">
-                Daftar Produk & Kisaran Harga
-              </h3>
-              <span className="text-xs font-semibold text-[#1B5E3C] tabular-nums">
-                {umkm.kisaranHarga}
-              </span>
-            </div>
-
-            <ul className="divide-y divide-[#E2DDD0] border border-[#E2DDD0] rounded-xl bg-[#F7F5EE]/70 overflow-hidden">
-              {umkm.produkUnggulan.map((produk) => (
-                <li
-                  key={produk.nama}
-                  className="px-4 py-3 flex items-center justify-between gap-4 text-sm"
-                >
-                  <div>
-                    <span className="font-medium text-[#1F2922]">
-                      {produk.nama}
-                    </span>
-                    {produk.satuan && (
-                      <span className="ml-2 text-xs text-[#4A554E]">
-                        ({produk.satuan})
-                      </span>
-                    )}
-                  </div>
-                  <span className="font-bold text-[#1B5E3C] whitespace-nowrap tabular-nums">
-                    {produk.harga}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Tombol Aksi Lengkap */}
-          <div className="pt-2 space-y-3">
-            <a
-              href={buildWhatsAppLink(umkm.whatsapp, umkm.namaUsaha)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base font-semibold text-white bg-[#1B5E3C] hover:bg-[#14482E] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              aria-label={
+                copied ? 'Tautan UMKM disalin' : 'Salin tautan profil UMKM'
+              }
+              className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] ${
+                copied
+                  ? 'bg-[#E3EFE8] text-[#14482E]'
+                  : 'text-[#1B5E3C] bg-[#F7F5EE] hover:bg-[#EFECE2]'
+              }`}
             >
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
-              <span>Hubungi via WhatsApp</span>
-            </a>
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Disalin</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">Bagikan</span>
+                </>
+              )}
+            </button>
 
-            <div className="flex flex-wrap gap-2.5">
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup detail UMKM"
+              className="inline-flex items-center justify-center h-11 w-11 rounded-lg text-[#1F2922] bg-[#F7F5EE] hover:bg-[#EDE9DC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Konten Scrollable */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="relative aspect-[16/10] w-full bg-[#EDE9DC]">
+            <UmkmVisual
+              foto={umkm.foto}
+              alt={`Foto produk ${umkm.namaUsaha}`}
+              fallbackTema={umkm.fallbackTema}
+              namaUsaha={umkm.namaUsaha}
+              className="w-full h-full"
+            />
+            {umkm.unggulan && (
+              <span className="absolute top-3 left-3 inline-flex items-center gap-1 bg-[#EAB308] text-[#1F2922] px-2.5 py-1 rounded-md text-xs font-bold">
+                <Star
+                  className="h-3.5 w-3.5 fill-[#1F2922]"
+                  aria-hidden="true"
+                />
+                <span>Unggulan</span>
+              </span>
+            )}
+          </div>
+
+          <div className="p-5 sm:p-6 space-y-5">
+            <div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2
+                  id="modal-umkm-title"
+                  className="font-display text-2xl sm:text-[1.75rem] font-bold text-[#1B5E3C] leading-tight"
+                >
+                  {umkm.namaUsaha}
+                </h2>
+                {umkm.tahunBerdiri && (
+                  <span className="text-xs font-medium text-[#4A554E] tabular-nums">
+                    Sejak {umkm.tahunBerdiri}
+                  </span>
+                )}
+              </div>
+              <p className="mt-2.5 text-sm sm:text-base text-[#4A554E] leading-relaxed">
+                {umkm.ceritaUsaha}
+              </p>
+            </div>
+
+            {/* Metadata Grid 2 Kolom Seimbang */}
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-[#E2DDD0]">
+              <div className="flex items-start gap-2.5">
+                <User
+                  className="h-4 w-4 text-[#3B6649] mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <dt className="text-xs font-medium text-[#4A554E]">
+                    Pemilik
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#1F2922]">
+                    {umkm.namaPemilik}
+                  </dd>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <Clock
+                  className="h-4 w-4 text-[#3B6649] mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <dt className="text-xs font-medium text-[#4A554E]">
+                    Jam Operasional
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#1F2922]">
+                    {umkm.jamOperasional}
+                  </dd>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5 sm:col-span-2 pt-3 border-t border-[#E2DDD0]/70">
+                <MapPin
+                  className="h-4 w-4 text-[#A64B17] mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <dt className="text-xs font-medium text-[#4A554E]">Alamat</dt>
+                  <dd className="mt-0.5 text-sm font-medium text-[#1F2922]">
+                    {umkm.alamatLengkap}
+                  </dd>
+                </div>
+              </div>
+            </dl>
+
+            {/* Daftar Produk */}
+            <div>
+              <div className="flex items-baseline justify-between gap-3 mb-2.5">
+                <h3 className="font-display text-lg font-bold text-[#1F2922]">
+                  Daftar Produk
+                </h3>
+                <span className="text-xs font-semibold text-[#1B5E3C] tabular-nums">
+                  {umkm.kisaranHarga}
+                </span>
+              </div>
+
+              <ul className="divide-y divide-[#E2DDD0] border border-[#E2DDD0] rounded-xl bg-[#F7F5EE]/70 overflow-hidden">
+                {umkm.produkUnggulan.map((produk) => (
+                  <li
+                    key={produk.nama}
+                    className="px-4 py-3 flex items-center justify-between gap-4 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-medium text-[#1F2922]">
+                        {produk.nama}
+                      </span>
+                      {produk.satuan && (
+                        <span className="ml-1.5 text-xs text-[#4A554E]">
+                          /{produk.satuan}
+                        </span>
+                      )}
+                    </div>
+                    <span className="font-bold text-[#1B5E3C] whitespace-nowrap tabular-nums">
+                      {produk.harga}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Saluran Sekunder (Seragam M3 Outlined agar tidak bersaing dengan WhatsApp) */}
+            <div className="flex flex-wrap gap-2.5 pb-2">
               {umkm.shopeeUrl && (
                 <a
                   href={umkm.shopeeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#D97736] hover:bg-[#C06327] rounded-lg transition-colors whitespace-nowrap"
+                  className="flex-1 min-w-[130px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#1B5E3C] bg-white hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
                 >
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                  <span>Kunjungi Shopee</span>
+                  <span>Shopee</span>
                 </a>
               )}
 
@@ -231,7 +329,7 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                   href={umkm.tiktokShopUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#1F2922] bg-[#EAB308] hover:bg-[#D9A306] rounded-lg transition-colors whitespace-nowrap"
+                  className="flex-1 min-w-[130px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#1B5E3C] bg-white hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
                 >
                   <Store className="h-4 w-4" aria-hidden="true" />
                   <span>TikTok Shop</span>
@@ -242,14 +340,27 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                 href={umkm.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 min-w-[190px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#1B5E3C] bg-[#F7F5EE] hover:bg-[#EDE9DC] border border-[#E2DDD0] rounded-lg transition-colors whitespace-nowrap"
+                className="flex-1 min-w-[150px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#1B5E3C] bg-white hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
               >
                 <MapPin className="h-4 w-4" aria-hidden="true" />
-                <span>Lihat Lokasi di Google Maps</span>
+                <span>Google Maps</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
+        </div>
+
+        {/* Sticky Bottom CTA (nyaman dijangkau ibu jari di mobile) */}
+        <div className="px-4 sm:px-6 py-3 bg-white border-t border-[#E2DDD0] shrink-0">
+          <a
+            href={buildWhatsAppLink(umkm.whatsapp, umkm.namaUsaha)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base font-semibold text-white bg-[#1B5E3C] hover:bg-[#14482E] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
+          >
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            <span>Hubungi via WhatsApp</span>
+          </a>
         </div>
       </div>
     </div>

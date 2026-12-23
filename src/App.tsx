@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AboutAndCategories } from './components/AboutAndCategories';
 import { CatalogSection } from './components/CatalogSection';
 import { Footer } from './components/Footer';
@@ -13,6 +13,13 @@ import {
   type UmkmItem,
 } from './data/umkmData';
 
+function getInitialUmkmFromUrl(): UmkmItem | null {
+  if (typeof window === 'undefined') return null;
+  const umkmId = new URLSearchParams(window.location.search).get('umkm');
+  if (!umkmId) return null;
+  return UMKM_LIST.find((item) => item.id === umkmId) ?? null;
+}
+
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<
@@ -21,7 +28,20 @@ export default function App() {
   const [selectedDusun, setSelectedDusun] = useState<NamaDusun | 'semua'>(
     'semua'
   );
-  const [activeUmkm, setActiveUmkm] = useState<UmkmItem | null>(null);
+  const [activeUmkm, setActiveUmkm] = useState<UmkmItem | null>(
+    getInitialUmkmFromUrl
+  );
+
+  // Sinkronkan URL query ?umkm=... agar profil bisa dibagikan langsung
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (activeUmkm) {
+      url.searchParams.set('umkm', activeUmkm.id);
+    } else {
+      url.searchParams.delete('umkm');
+    }
+    window.history.replaceState({}, '', url.toString());
+  }, [activeUmkm]);
 
   const filteredUmkm = useMemo(() => {
     const keyword = searchQuery.trim().toLowerCase();
@@ -61,8 +81,10 @@ export default function App() {
     }
   };
 
-  const handleSelectCategoryFromAbout = (kategori: KategoriId) => {
-    setSelectedCategory(kategori);
+  const handleSelectCategoryFromStrip = (kategori: KategoriId) => {
+    // Toggle off jika kategori aktif diklik ulang; selalu reset dusun agar tidak menghasilkan 0 data
+    setSelectedCategory((prev) => (prev === kategori ? 'semua' : kategori));
+    setSelectedDusun('semua');
     scrollToSection('katalog');
   };
 
@@ -82,15 +104,15 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F7F5EE] text-[#1F2922]">
       <Navbar onExploreClick={() => scrollToSection('katalog')} />
 
-      <main className="flex-1">
+      <main id="konten-utama" tabIndex={-1} className="flex-1 focus:outline-none">
         <HeroSection
           onExploreCatalog={() => scrollToSection('katalog')}
-          onExploreAbout={() => scrollToSection('tentang')}
+          onExploreDusun={() => scrollToSection('dusun')}
         />
 
         <AboutAndCategories
           activeCategory={selectedCategory}
-          onSelectCategory={handleSelectCategoryFromAbout}
+          onSelectCategory={handleSelectCategoryFromStrip}
         />
 
         <CatalogSection

@@ -4,25 +4,30 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-serif: "Fraunces", Georgia, Cambria, serif;
 
+  /* M3-inspired Palette - Verified WCAG AA */
   --color-forest: #1B5E3C;
   --color-forest-dark: #14482E;
-  --color-olive: #4A7C59;
+  --color-forest-tonal: #E3EFE8;
+  --color-olive: #3B6649;
   --color-moss: #6B8E4E;
   --color-cream: #F7F5EE;
   --color-cream-dark: #EDE9DC;
   --color-terracotta: #D97736;
+  --color-terracotta-text: #A64B17;
   --color-gold: #EAB308;
+  --color-gold-on-dark: #F7DC7E;
   --color-ink: #1F2922;
   --color-ink-muted: #4A554E;
   --color-hairline: #E2DDD0;
+  --color-outline: #8C8577;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #1F2922;
-    background-color: #F7F5EE;
-    scroll-padding-top: 5rem;
+    color: var(--color-ink);
+    background-color: var(--color-cream);
+    scroll-padding-top: 4.5rem;
   }
 
   h1,
@@ -31,6 +36,30 @@
     font-family: var(--font-serif);
     font-variation-settings: "SOFT" 50, "WONK" 0;
   }
+
+  /* Konsisten cursor: pointer untuk semua kontrol interaktif aktif */
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Sembunyikan tombol clear bawaan browser pada input search agar tidak ganda */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Sembunyikan scrollbar horizontal pada filter chip mobile agar bersih */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

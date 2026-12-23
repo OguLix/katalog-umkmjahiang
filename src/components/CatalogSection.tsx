@@ -1,6 +1,6 @@
 import {
+  Check,
   ChevronDown,
-  Eye,
   MessageCircle,
   RotateCcw,
   Search,
@@ -10,6 +10,7 @@ import {
 import {
   DUSUN_LIST,
   KATEGORI_LIST,
+  STATUS_DATA_SEMENTARA,
   UMKM_LIST,
   buildWhatsAppLink,
   getNamaKategoriPendek,
@@ -47,37 +48,32 @@ export function CatalogSection({
     selectedCategory !== 'semua' ||
     selectedDusun !== 'semua';
 
-  const getCountForCategory = (kat: KategoriId | 'semua') => {
-    return UMKM_LIST.filter((item) => {
+  const getCountForCategory = (kat: KategoriId | 'semua') =>
+    UMKM_LIST.filter((item) => {
       const matchesKat = kat === 'semua' || item.kategori === kat;
       const matchesDusun =
         selectedDusun === 'semua' || item.dusun === selectedDusun;
       return matchesKat && matchesDusun;
     }).length;
-  };
 
   return (
-    <section
-      id="katalog"
-      className="py-16 sm:py-20 bg-[#F7F5EE]"
-    >
+    <section id="katalog" className="py-12 sm:py-16 bg-[#F7F5EE]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Katalog */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="text-xs sm:text-sm font-semibold text-[#D97736]">
-              E-Katalog Digital Desa
-            </p>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-[2.125rem] font-bold text-[#1B5E3C] leading-tight [text-wrap:balance]">
-              Jelajahi Produk & Usaha Warga Desa Jahiang
+        {/* Header Ringkas */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1B5E3C] leading-tight">
+              Katalog UMKM
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#4A554E]">
-              Cari usaha berdasarkan nama produk, kategori, atau dusun, lalu
-              hubungi pemilik usaha langsung melalui WhatsApp.
+            <p className="mt-1 text-sm sm:text-base text-[#4A554E]">
+              Cari usaha atau produk, lalu hubungi pemilik langsung via WhatsApp.
             </p>
           </div>
 
-          <div className="text-sm text-[#4A554E] tabular-nums shrink-0">
+          <p
+            aria-live="polite"
+            className="text-sm text-[#4A554E] tabular-nums shrink-0"
+          >
             Menampilkan{' '}
             <strong className="font-semibold text-[#1F2922]">
               {filteredUmkm.length}
@@ -86,14 +82,21 @@ export function CatalogSection({
             <strong className="font-semibold text-[#1F2922]">
               {UMKM_LIST.length}
             </strong>{' '}
-            UMKM terdata
-          </div>
+            UMKM
+          </p>
         </div>
 
-        {/* Panel Pencarian & Filter Interaktif */}
-        <div className="mt-8 bg-white border border-[#E2DDD0] rounded-2xl p-4 sm:p-5 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-            {/* Input Pencarian Real-Time */}
+        {/* Catatan Data Sementara (transparan, otomatis hilang saat STATUS_DATA_SEMENTARA = false) */}
+        {STATUS_DATA_SEMENTARA && (
+          <p className="mt-3 text-xs text-[#4A554E] bg-[#EFECE2] border border-[#E2DDD0] rounded-lg px-3.5 py-2 inline-block">
+            Menampilkan data contoh sementara. Profil, foto, dan kontak asli
+            akan diperbarui setelah pendataan lapangan selesai.
+          </p>
+        )}
+
+        {/* Toolbar Pencarian & Filter */}
+        <div className="mt-6 bg-white border border-[#E2DDD0] rounded-2xl p-4 space-y-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-7 relative">
               <label htmlFor="pencarian-umkm" className="sr-only">
                 Cari nama UMKM, produk, atau dusun
@@ -104,25 +107,24 @@ export function CatalogSection({
               />
               <input
                 id="pencarian-umkm"
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Cari nama UMKM, produk (misal: sale pisang, boboko), atau dusun..."
-                className="w-full h-11 pl-10 pr-10 text-sm text-[#1F2922] placeholder:text-[#4A554E]/75 bg-[#F7F5EE] border border-[#E2DDD0] rounded-lg focus:outline-none focus:bg-white focus:border-[#1B5E3C] focus:ring-2 focus:ring-[#1B5E3C]/20 transition-colors"
+                placeholder="Cari sale pisang, boboko, gula aren..."
+                className="w-full h-11 pl-10 pr-12 text-sm text-[#1F2922] placeholder:text-[#4A554E]/80 bg-[#F7F5EE] border border-[#8C8577]/60 rounded-lg focus:outline-none focus:bg-white focus:border-[#1B5E3C] focus:ring-2 focus:ring-[#1B5E3C]/20 transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="Hapus kata kunci pencarian"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-[#4A554E] hover:text-[#1F2922] hover:bg-[#EDE9DC] cursor-pointer"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 inline-flex items-center justify-center rounded-r-lg text-[#4A554E] hover:text-[#1F2922] hover:bg-[#EDE9DC]"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            {/* Dropdown Filter Dusun */}
             <div className="md:col-span-5 relative">
               <label htmlFor="filter-dusun" className="sr-only">
                 Filter berdasarkan dusun
@@ -133,9 +135,11 @@ export function CatalogSection({
                 onChange={(e) =>
                   onDusunChange(e.target.value as NamaDusun | 'semua')
                 }
-                className="w-full h-11 pl-3.5 pr-10 text-sm font-medium text-[#1F2922] bg-[#F7F5EE] border border-[#E2DDD0] rounded-lg appearance-none cursor-pointer focus:outline-none focus:bg-white focus:border-[#1B5E3C] focus:ring-2 focus:ring-[#1B5E3C]/20 transition-colors"
+                className="w-full h-11 pl-3.5 pr-10 text-sm font-medium text-[#1F2922] bg-[#F7F5EE] border border-[#8C8577]/60 rounded-lg appearance-none focus:outline-none focus:bg-white focus:border-[#1B5E3C] focus:ring-2 focus:ring-[#1B5E3C]/20 transition-colors"
               >
-                <option value="semua">Semua Dusun (5 Dusun)</option>
+                <option value="semua">
+                  Semua Dusun ({DUSUN_LIST.length})
+                </option>
                 {DUSUN_LIST.map((dusun) => (
                   <option key={dusun.nama} value={dusun.nama}>
                     {dusun.nama}
@@ -149,151 +153,123 @@ export function CatalogSection({
             </div>
           </div>
 
-          {/* Filter Kategori (Kontrol Segmented Interaktif) */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[#E2DDD0]/75">
+          {/* M3 Filter Chips: 1 baris geser horizontal di mobile, wrap rapi di layar lebih lebar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-[#E2DDD0]/80">
             <div
               role="group"
               aria-label="Filter kategori UMKM"
-              className="flex flex-wrap items-center gap-2 pt-2"
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-1 sm:pb-0 -mx-1 px-1"
             >
-              <button
-                type="button"
+              <FilterChip
+                label="Semua"
+                count={getCountForCategory('semua')}
+                active={selectedCategory === 'semua'}
                 onClick={() => onCategoryChange('semua')}
-                aria-pressed={selectedCategory === 'semua'}
-                className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] ${
-                  selectedCategory === 'semua'
-                    ? 'bg-[#1B5E3C] text-white'
-                    : 'bg-[#F7F5EE] text-[#4A554E] hover:bg-[#EDE9DC] hover:text-[#1F2922]'
-                }`}
-              >
-                Semua Kategori{' '}
-                <span className="ml-1 opacity-80 tabular-nums">
-                  ({getCountForCategory('semua')})
-                </span>
-              </button>
-
-              {KATEGORI_LIST.map((kat) => {
-                const isActive = selectedCategory === kat.id;
-                return (
-                  <button
-                    key={kat.id}
-                    type="button"
-                    onClick={() => onCategoryChange(kat.id)}
-                    aria-pressed={isActive}
-                    className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] ${
-                      isActive
-                        ? 'bg-[#1B5E3C] text-white'
-                        : 'bg-[#F7F5EE] text-[#4A554E] hover:bg-[#EDE9DC] hover:text-[#1F2922]'
-                    }`}
-                  >
-                    {kat.namaPendek}{' '}
-                    <span className="ml-1 opacity-80 tabular-nums">
-                      ({getCountForCategory(kat.id)})
-                    </span>
-                  </button>
-                );
-              })}
+              />
+              {KATEGORI_LIST.map((kat) => (
+                <FilterChip
+                  key={kat.id}
+                  label={kat.namaPendek}
+                  count={getCountForCategory(kat.id)}
+                  active={selectedCategory === kat.id}
+                  onClick={() => onCategoryChange(kat.id)}
+                />
+              ))}
             </div>
 
             {hasActiveFilter && (
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#D97736] hover:text-[#B45309] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] rounded px-1 py-1"
+                className="self-start sm:self-auto min-h-[44px] inline-flex items-center gap-1.5 px-2.5 text-sm font-semibold text-[#A64B17] hover:text-[#8F3F12] hover:bg-[#EFECE2] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset Filter</span>
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Reset</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Grid Kartu Produk UMKM */}
+        {/* Grid Kartu Produk Ringkas & Mudah Dipindai */}
         {filteredUmkm.length > 0 ? (
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredUmkm.map((umkm) => (
               <article
                 key={umkm.id}
-                className="group bg-white border border-[#E2DDD0] rounded-2xl overflow-hidden flex flex-col transition-transform duration-150 hover:-translate-y-0.5 hover:border-[#4A7C59]/60"
+                className="group bg-white border border-[#E2DDD0] rounded-2xl overflow-hidden flex flex-col transition-colors hover:border-[#3B6649]/70"
               >
-                {/* Visual Produk 4:3 */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE9DC]">
+                <button
+                  type="button"
+                  onClick={() => onSelectUmkm(umkm)}
+                  aria-label={`Lihat detail ${umkm.namaUsaha}`}
+                  className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE9DC] block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1B5E3C]"
+                >
                   <UmkmVisual
                     foto={umkm.foto}
-                    alt={`Produk ${umkm.namaUsaha} dari ${umkm.dusun}, Desa Jahiang`}
+                    alt={`Produk ${umkm.namaUsaha} dari ${umkm.dusun}`}
                     fallbackTema={umkm.fallbackTema}
                     namaUsaha={umkm.namaUsaha}
                     className="w-full h-full"
                     imageClassName="transition-transform duration-300 group-hover:scale-[1.03]"
                   />
 
-                  {/* Penanda Produk Unggulan (khusus unggulan) */}
                   {umkm.unggulan && (
-                    <div className="absolute top-3 left-3 inline-flex items-center gap-1 bg-[#EAB308] text-[#1F2922] px-2.5 py-1 rounded-md text-xs font-bold tracking-tight">
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 bg-[#EAB308] text-[#1F2922] px-2.5 py-1 rounded-md text-xs font-bold">
                       <Star
                         className="h-3.5 w-3.5 fill-[#1F2922]"
                         aria-hidden="true"
                       />
-                      <span>Produk Unggulan</span>
-                    </div>
+                      <span>Unggulan</span>
+                    </span>
                   )}
-                </div>
+                </button>
 
-                {/* Konten Kartu */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    {/* Metadata bersih tanpa tumpukan pill */}
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold">
-                      <span className="text-[#D97736]">
+                    <div className="flex flex-wrap items-center gap-x-1.5 text-xs font-semibold">
+                      <span className="text-[#A64B17]">
                         {getNamaKategoriPendek(umkm.kategori)}
                       </span>
-                      <span aria-hidden="true" className="text-[#4A554E]/45">
+                      <span aria-hidden="true" className="text-[#4A554E]/60">
                         ·
                       </span>
-                      <span className="text-[#4A7C59]">{umkm.dusun}</span>
+                      <span className="text-[#3B6649]">{umkm.dusun}</span>
                     </div>
 
                     <h3 className="mt-1.5 font-display text-lg font-bold text-[#1F2922] leading-snug group-hover:text-[#1B5E3C] transition-colors">
                       <button
                         type="button"
                         onClick={() => onSelectUmkm(umkm)}
-                        className="text-left cursor-pointer focus-visible:outline-none focus-visible:underline"
+                        className="text-left focus-visible:outline-none focus-visible:underline"
                       >
                         {umkm.namaUsaha}
                       </button>
                     </h3>
 
-                    <p className="mt-2 text-sm text-[#4A554E] leading-relaxed line-clamp-2">
+                    <p className="mt-1.5 text-sm text-[#4A554E] leading-relaxed line-clamp-2">
                       {umkm.deskripsiSingkat}
                     </p>
                   </div>
 
-                  {/* Kisaran Harga & Tombol Aksi */}
-                  <div className="mt-5 pt-4 border-t border-[#E2DDD0]/80">
-                    <div className="flex items-baseline justify-between gap-2 mb-3.5">
-                      <span className="text-xs text-[#4A554E]">
-                        Kisaran Harga
-                      </span>
-                      <span className="text-sm sm:text-[15px] font-bold text-[#1B5E3C] tabular-nums">
-                        {umkm.kisaranHarga}
-                      </span>
-                    </div>
+                  <div className="mt-4 pt-3.5 border-t border-[#E2DDD0]">
+                    <p className="text-sm font-bold text-[#1B5E3C] tabular-nums mb-3">
+                      {umkm.kisaranHarga}
+                    </p>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => onSelectUmkm(umkm)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-semibold text-[#1B5E3C] bg-[#F7F5EE] hover:bg-[#EDE9DC] border border-[#E2DDD0] rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+                        className="min-h-[44px] inline-flex items-center justify-center px-3 py-2 text-sm font-semibold text-[#1B5E3C] bg-transparent hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
                       >
-                        <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Lihat Detail</span>
+                        Detail
                       </button>
 
                       <a
                         href={buildWhatsAppLink(umkm.whatsapp, umkm.namaUsaha)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1B5E3C] hover:bg-[#14482E] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
+                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold text-white bg-[#1B5E3C] hover:bg-[#14482E] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
                       >
                         <MessageCircle
                           className="h-4 w-4 shrink-0"
@@ -308,19 +284,18 @@ export function CatalogSection({
             ))}
           </div>
         ) : (
-          /* State Kosong jika Pencarian Tidak Cocok */
-          <div className="mt-8 bg-white border border-[#E2DDD0] rounded-2xl px-6 py-14 text-center">
+          <div className="mt-7 bg-white border border-[#E2DDD0] rounded-2xl px-6 py-12 text-center">
             <p className="font-display text-xl font-bold text-[#1B5E3C]">
-              Belum ada UMKM yang sesuai filter
+              Tidak ada UMKM yang cocok
             </p>
-            <p className="mt-2 text-sm text-[#4A554E] max-w-md mx-auto">
-              Coba ubah kata kunci pencarian atau pilih kategori dan dusun lain
-              untuk melihat produk warga Desa Jahiang.
+            <p className="mt-1.5 text-sm text-[#4A554E] max-w-sm mx-auto">
+              Ubah kata kunci pencarian, kategori, atau dusun untuk melihat
+              daftar usaha lainnya.
             </p>
             <button
               type="button"
               onClick={onResetFilters}
-              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3C] hover:bg-[#14482E] rounded-lg transition-colors cursor-pointer"
+              className="mt-5 min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3C] hover:bg-[#14482E] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B5E3C]"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Tampilkan Semua UMKM</span>
@@ -329,5 +304,34 @@ export function CatalogSection({
         )}
       </div>
     </section>
+  );
+}
+
+function FilterChip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C] ${
+        active
+          ? 'bg-[#E3EFE8] text-[#14482E] border-[#1B5E3C] font-semibold'
+          : 'bg-[#F7F5EE] text-[#1F2922] border-[#E2DDD0] hover:bg-[#EFECE2] hover:border-[#8C8577]'
+      }`}
+    >
+      {active && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+      <span>{label}</span>
+      <span className="text-xs opacity-80 tabular-nums">({count})</span>
+    </button>
   );
 }

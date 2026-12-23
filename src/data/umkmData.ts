@@ -4,21 +4,28 @@
  * ============================================================================
  * Panduan Pengisian Data Lapangan Asli:
  * 1. Ganti setiap entri di array `UMKM_LIST` dengan hasil pendataan lapangan.
- * 2. Untuk foto asli, letakkan gambar di folder `public/images/umkm/` lalu isi
- *    properti `foto` dengan path `"/images/umkm/nama-file.jpg"`.
+ * 2. Untuk foto baru hasil lapangan, ada 2 cara:
+ *    - Import dari `src/assets/images/` (direkomendasikan agar teroptimasi & aman
+ *      saat deploy di subpath), seperti contoh impor di bawah ini.
+ *    - Atau letakkan di `public/images/umkm/` lalu gunakan
+ *      `${import.meta.env.BASE_URL}images/umkm/nama-file.jpg`.
  *    Jika `foto` dikosongkan atau gagal dimuat, antarmuka otomatis menampilkan
  *    ilustrasi cadangan bertema kategori usaha (`fallbackTema`).
  * 3. Format `whatsapp` gunakan kode negara tanpa tanda `+` atau spasi,
  *    contoh: `"6281234567890"`.
- * 4. Field `shopeeUrl` dan `tiktokShopUrl` bersifat opsional, hapus atau
+ * 4. Field `shopeeUrl` dan `tiktokShopUrl` bersifat opsional; hapus atau
  *    kosongkan jika pelaku UMKM belum memiliki toko di platform tersebut.
+ * 5. Saat data asli sudah masuk, ubah `STATUS_DATA_SEMENTARA` menjadi `false`.
  */
 
-export type KategoriId =
-  | 'kuliner'
-  | 'kerajinan'
-  | 'hasil-bumi'
-  | 'jasa';
+import heroLanskap from '../assets/images/hero-desa-jahiang.jpg';
+import imgAnyamanBambu from '../assets/images/anyaman-bambu.jpg';
+import imgComringKeripik from '../assets/images/comring-keripik.jpg';
+import imgGulaArenKopi from '../assets/images/gula-aren-kopi.jpg';
+import imgRotiRumahan from '../assets/images/roti-rumahan.jpg';
+import imgSalePisang from '../assets/images/sale-pisang.jpg';
+
+export type KategoriId = 'kuliner' | 'kerajinan' | 'hasil-bumi' | 'jasa';
 
 export type NamaDusun =
   | 'Dusun Jahiang'
@@ -49,9 +56,10 @@ export interface UmkmItem {
   kategori: KategoriId;
   dusun: NamaDusun;
   unggulan?: boolean;
-  /** Path gambar produk lokal (opsional; otomatis pakai ilustrasi fallback bila kosong/error) */
+  /** Hasil import gambar lokal atau path public (opsional; fallback SVG otomatis jika kosong/error) */
   foto?: string;
   fallbackTema: FallbackTema;
+  /** 1 kalimat pendek untuk tampilan kartu katalog (maks. ~90 karakter agar mudah dipindai) */
   deskripsiSingkat: string;
   ceritaUsaha: string;
   namaPemilik: string;
@@ -69,10 +77,8 @@ export interface UmkmItem {
 
 export interface KategoriInfo {
   id: KategoriId;
-  nomor: string;
   nama: string;
   namaPendek: string;
-  deskripsi: string;
   contohProduk: string;
 }
 
@@ -81,51 +87,41 @@ export interface DusunInfo {
   slug: string;
   karakteristik: string;
   produkKhas: string;
-  estimasiTotalUmkm: number;
 }
 
+/** Ubah ke `false` setelah seluruh data dummy diganti hasil pendataan lapangan asli */
+export const STATUS_DATA_SEMENTARA = true;
+
 export const VILLAGE_ASSETS = {
-  heroLanskap: '/src/assets/images/hero_desa_jahiang_1796896684410.jpg',
-  heroKuliner: '/src/assets/images/umkm_sale_pisang_1796896686710.jpg',
-  heroKerajinan: '/src/assets/images/umkm_anyaman_bambu_1796896685313.jpg',
+  heroLanskap,
+  heroKuliner: imgSalePisang,
+  heroKerajinan: imgAnyamanBambu,
 };
 
 export const KATEGORI_LIST: KategoriInfo[] = [
   {
     id: 'kuliner',
-    nomor: '01',
     nama: 'Kuliner & Olahan Pangan',
     namaPendek: 'Kuliner',
-    deskripsi:
-      'Camilan tradisional khas Sunda dan roti rumahan yang diolah higienis dari hasil kebun pisang dan singkong warga.',
-    contohProduk: 'Sale pisang, comring, keripik singkong, roti rumahan',
+    contohProduk: 'Sale pisang, comring, keripik, roti',
   },
   {
     id: 'kerajinan',
-    nomor: '02',
-    nama: 'Kerajinan Anyaman Bambu',
+    nama: 'Anyaman Bambu',
     namaPendek: 'Kerajinan',
-    deskripsi:
-      'Anyaman bambu buatan tangan para perajin berpengalaman, memadukan fungsi harian dan sentuhan dekorasi modern.',
-    contohProduk: 'Boboko, nyiru, besek, tas & lampu hias bambu',
+    contohProduk: 'Boboko, nyiru, besek, tas bambu',
   },
   {
     id: 'hasil-bumi',
-    nomor: '03',
-    nama: 'Pertanian & Hasil Bumi',
+    nama: 'Hasil Bumi',
     namaPendek: 'Hasil Bumi',
-    deskripsi:
-      'Olahan panen alam perbukitan Salawu yang murni tanpa pengawet, langsung dari petani dan penyadap nira lokal.',
-    contohProduk: 'Gula aren cetak, kopi lokal Salawu, beras pulen',
+    contohProduk: 'Gula aren, kopi Salawu, beras pulen',
   },
   {
     id: 'jasa',
-    nomor: '04',
     nama: 'Jasa & Usaha Rumahan',
-    namaPendek: 'Jasa & Rumahan',
-    deskripsi:
-      'Layanan keterampilan warga yang melayani kebutuhan sandang, jahit seragam, serta pesanan warga desa maupun luar daerah.',
-    contohProduk: 'Jahit pakaian, konveksi seragam, permak busana',
+    namaPendek: 'Jasa',
+    contohProduk: 'Jahit pakaian, seragam, permak',
   },
 ];
 
@@ -133,37 +129,32 @@ export const DUSUN_LIST: DusunInfo[] = [
   {
     nama: 'Dusun Jahiang',
     slug: 'dusun-jahiang',
-    karakteristik: 'Pusat pemerintahan desa dan sentra olahan pangan tradisional berbahan dasar pisang.',
-    produkKhas: 'Sale Pisang Cibentang, Keripik Pisang & Camilan',
-    estimasiTotalUmkm: 7,
+    karakteristik: 'Pusat desa dan sentra olahan pisang tradisional.',
+    produkKhas: 'Sale pisang & keripik pisang',
   },
   {
     nama: 'Dusun Wanasari',
     slug: 'dusun-wanasari',
-    karakteristik: 'Sentra perajin anyaman bambu turun-temurun dengan rumpun bambu tali yang melimpah.',
-    produkKhas: 'Boboko, Nyiru, Tas & Dekorasi Anyaman Bambu',
-    estimasiTotalUmkm: 6,
+    karakteristik: 'Sentra perajin anyaman bambu tali turun-temurun.',
+    produkKhas: 'Boboko, nyiru, tas & dekorasi bambu',
   },
   {
     nama: 'Dusun Mekarjaya',
     slug: 'dusun-mekarjaya',
-    karakteristik: 'Kawasan pemukiman produktif yang berkembang di sektor kue rumahan dan jasa konveksi.',
-    produkKhas: 'Roti & Kue Rumahan, Konveksi & Jahit Rumahan',
-    estimasiTotalUmkm: 5,
+    karakteristik: 'Area produktif untuk kue rumahan dan jasa jahit.',
+    produkKhas: 'Roti rumahan & konveksi seragam',
   },
   {
     nama: 'Dusun Sindangpalay',
     slug: 'dusun-sindangpalay',
-    karakteristik: 'Hamparan sawah terasering dan kebun singkong penghasil camilan gurih serta beras lokal.',
-    produkKhas: 'Comring Renyah, Keripik Singkong, Beras Lokal',
-    estimasiTotalUmkm: 5,
+    karakteristik: 'Sawah terasering dan kebun singkong warga.',
+    produkKhas: 'Comring, keripik singkong & beras',
   },
   {
     nama: 'Dusun Cikareo',
     slug: 'dusun-cikareo',
-    karakteristik: 'Wilayah perbukitan sejuk dengan kebun aren dan tanaman kopi rakyat berkualitas tinggi.',
-    produkKhas: 'Gula Aren Asli, Kopi Bubuk Lokal Salawu',
-    estimasiTotalUmkm: 4,
+    karakteristik: 'Perbukitan sejuk penghasil nira aren dan kopi rakyat.',
+    produkKhas: 'Gula aren cetak & kopi Salawu',
   },
 ];
 
@@ -174,21 +165,20 @@ export const UMKM_LIST: UmkmItem[] = [
     kategori: 'kuliner',
     dusun: 'Dusun Jahiang',
     unggulan: true,
-    foto: '/src/assets/images/umkm_sale_pisang_1796896686710.jpg',
+    foto: imgSalePisang,
     fallbackTema: 'kuliner-sale',
-    deskripsiSingkat:
-      'Sale pisang manis alami dari pisang siam pilihan, dijemur matahari langsung dan digoreng renyah tanpa pemanis buatan.',
+    deskripsiSingkat: 'Sale pisang siam dijemur alami, renyah tanpa pemanis buatan.',
     ceritaUsaha:
-      'Dirintis sejak 2012 oleh keluarga Ibu Euis di Kampung Cibentang, Dusun Jahiang. Pisang matang pohon diiris tipis, dijemur di atas nyiru bambu hingga mengeluarkan karamel alaminya, lalu dibalut tepung beras tipis untuk menghasilkan rasa manis legit dan aroma khas.',
+      'Dirintis sejak 2012 oleh keluarga Ibu Euis di Kampung Cibentang. Pisang matang pohon diiris tipis, dijemur di atas nyiru bambu, lalu digoreng tipis agar manis legit alami.',
     namaPemilik: 'Ibu Euis Rohayati',
-    alamatLengkap: 'Kp. Cibentang RT 02 / RW 01, Dusun Jahiang, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Cibentang RT 02/RW 01, Dusun Jahiang, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Setiap hari, 07.30 - 17.00 WIB',
     kisaranHarga: 'Rp 15.000 - Rp 45.000',
     produkUnggulan: [
-      { nama: 'Sale Pisang Basah Original (250g)', harga: 'Rp 15.000', satuan: 'per bungkus' },
-      { nama: 'Sale Pisang Goreng Renyah (250g)', harga: 'Rp 18.000', satuan: 'per bungkus' },
-      { nama: 'Sale Pisang Gulung Spesial (500g)', harga: 'Rp 35.000', satuan: 'per besek' },
-      { nama: 'Paket Oleh-Oleh Khas Jahiang (1 kg)', harga: 'Rp 45.000', satuan: 'per paket' },
+      { nama: 'Sale Pisang Basah Original (250g)', harga: 'Rp 15.000', satuan: 'bungkus' },
+      { nama: 'Sale Pisang Goreng Renyah (250g)', harga: 'Rp 18.000', satuan: 'bungkus' },
+      { nama: 'Sale Pisang Gulung Spesial (500g)', harga: 'Rp 35.000', satuan: 'besek' },
+      { nama: 'Paket Oleh-Oleh Khas Jahiang (1 kg)', harga: 'Rp 45.000', satuan: 'paket' },
     ],
     whatsapp: '6281223450001',
     shopeeUrl: 'https://shopee.co.id',
@@ -202,21 +192,20 @@ export const UMKM_LIST: UmkmItem[] = [
     kategori: 'kerajinan',
     dusun: 'Dusun Wanasari',
     unggulan: true,
-    foto: '/src/assets/images/umkm_anyaman_bambu_1796896685313.jpg',
+    foto: imgAnyamanBambu,
     fallbackTema: 'kerajinan-bambu',
-    deskripsiSingkat:
-      'Perajin boboko, nyiru, aseupan, dan besek kenduri dari bambu tali pilihan yang kuat, rapi, dan ramah lingkungan.',
+    deskripsiSingkat: 'Boboko, nyiru, dan besek kenduri dari bambu tali pilihan.',
     ceritaUsaha:
-      'Dikelola oleh Bapak Ujang Suryana bersama kelompok perajin Dusun Wanasari. Keterampilan menganyam diwariskan secara turun-temurun, menggunakan bambu tua yang telah dikeringkan alami agar hasil anyaman kokoh, awet bertahun-tahun, dan bebas jamur.',
+      'Dikelola Bapak Ujang Suryana bersama kelompok perajin Dusun Wanasari. Menggunakan bambu tua kering alami sehingga hasil anyaman kuat, rapi, dan tahan jamur.',
     namaPemilik: 'Bapak Ujang Suryana',
-    alamatLengkap: 'Kp. Wanasari RT 04 / RW 03, Dusun Wanasari, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Wanasari RT 04/RW 03, Dusun Wanasari, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Senin - Sabtu, 08.00 - 16.30 WIB',
     kisaranHarga: 'Rp 12.000 - Rp 85.000',
     produkUnggulan: [
-      { nama: 'Boboko Nasi Tradisional (Ukuran Sedang)', harga: 'Rp 25.000', satuan: 'per buah' },
-      { nama: 'Nyiru / Tampah Bambu Diameter 50 cm', harga: 'Rp 35.000', satuan: 'per buah' },
-      { nama: 'Besek Bambu Hantaran (20x20 cm)', harga: 'Rp 12.000', satuan: 'per pasang' },
-      { nama: 'Set Perlengkapan Dapur Bambu (4 pcs)', harga: 'Rp 85.000', satuan: 'per set' },
+      { nama: 'Boboko Nasi Sedang', harga: 'Rp 25.000', satuan: 'buah' },
+      { nama: 'Nyiru / Tampah Bambu 50 cm', harga: 'Rp 35.000', satuan: 'buah' },
+      { nama: 'Besek Hantaran (20x20 cm)', harga: 'Rp 12.000', satuan: 'pasang' },
+      { nama: 'Set Dapur Bambu (4 pcs)', harga: 'Rp 85.000', satuan: 'set' },
     ],
     whatsapp: '6281223450002',
     shopeeUrl: 'https://shopee.co.id',
@@ -229,21 +218,20 @@ export const UMKM_LIST: UmkmItem[] = [
     kategori: 'kuliner',
     dusun: 'Dusun Sindangpalay',
     unggulan: true,
-    foto: '/src/assets/images/umkm_comring_keripik_1796896687919.jpg',
+    foto: imgComringKeripik,
     fallbackTema: 'kuliner-keripik',
-    deskripsiSingkat:
-      'Comring singkong tipis berbumbu bawang dan daun jeruk segar, plus keripik singkong gurih pedas manis buatan rumahan.',
+    deskripsiSingkat: 'Comring tipis wangi daun jeruk dan keripik singkong gurih.',
     ceritaUsaha:
-      'Memanfaatkan hasil panen singkong mentega dari kebun warga Sindangpalay, Ibu Dedeh mengolah comring dengan teknik parut tradisional sehingga teksturnya super tipis, tidak keras, dan aromanya wangi rempah alami.',
+      'Mengolah singkong mentega panen kebun Sindangpalay dengan parutan tradisional agar tekstur renyah, ringan, dan berbumbu rempah alami.',
     namaPemilik: 'Ibu Dedeh Kurniasih',
-    alamatLengkap: 'Kp. Sindangpalay RT 01 / RW 05, Dusun Sindangpalay, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Sindangpalay RT 01/RW 05, Dusun Sindangpalay, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Setiap hari, 08.00 - 18.00 WIB',
     kisaranHarga: 'Rp 10.000 - Rp 38.000',
     produkUnggulan: [
-      { nama: 'Comring Original Daun Jeruk (200g)', harga: 'Rp 12.000', satuan: 'per pouch' },
-      { nama: 'Comring Pedas Cikruh (200g)', harga: 'Rp 14.000', satuan: 'per pouch' },
-      { nama: 'Keripik Singkong Balado Rumahan (250g)', harga: 'Rp 15.000', satuan: 'per pouch' },
-      { nama: 'Kemasan Bal Kiloan (1 kg)', harga: 'Rp 38.000', satuan: 'per bal' },
+      { nama: 'Comring Original Daun Jeruk (200g)', harga: 'Rp 12.000', satuan: 'pouch' },
+      { nama: 'Comring Pedas Cikruh (200g)', harga: 'Rp 14.000', satuan: 'pouch' },
+      { nama: 'Keripik Singkong Balado (250g)', harga: 'Rp 15.000', satuan: 'pouch' },
+      { nama: 'Kemasan Bal Kiloan (1 kg)', harga: 'Rp 38.000', satuan: 'bal' },
     ],
     whatsapp: '6281223450003',
     shopeeUrl: 'https://shopee.co.id',
@@ -257,21 +245,20 @@ export const UMKM_LIST: UmkmItem[] = [
     kategori: 'kuliner',
     dusun: 'Dusun Mekarjaya',
     unggulan: false,
-    foto: '/src/assets/images/umkm_roti_rumahan_1796896688024.jpg',
+    foto: imgRotiRumahan,
     fallbackTema: 'kuliner-roti',
-    deskripsiSingkat:
-      'Roti manis lembut, bolu panggang klasik, dan aneka kue basah segar yang dipanggang setiap pagi untuk keluarga dan hajatan.',
+    deskripsiSingkat: 'Roti manis, bolu jadul, dan snack box segar tanpa pengawet.',
     ceritaUsaha:
-      'Berawal dari pesanan tetangga untuk pengajian dan syukuran, Dapur Berkah milik Teh Neng Rina kini rutin memproduksi roti manis isi cokelat, kelapa, dan keju tanpa bahan pengawet serta menerima paket snack box acara desa.',
+      'Dapur Berkah milik Ibu Rina memanggang roti isi cokelat, kelapa, dan keju setiap pagi. Melayani pesanan pengajian, syukuran, dan snack box acara desa.',
     namaPemilik: 'Ibu Rina Marlina',
-    alamatLengkap: 'Kp. Mekarjaya RT 03 / RW 04, Dusun Mekarjaya, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Mekarjaya RT 03/RW 04, Dusun Mekarjaya, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Setiap hari, 06.00 - 17.00 WIB',
     kisaranHarga: 'Rp 5.000 - Rp 65.000',
     produkUnggulan: [
-      { nama: 'Roti Manis Isi Kelapa / Cokelat', harga: 'Rp 5.000', satuan: 'per buah' },
-      { nama: 'Roti Sobek Susu Lembut (Isi 8)', harga: 'Rp 28.000', satuan: 'per loyang' },
-      { nama: 'Bolu Panggang Jadul (Loyang 22 cm)', harga: 'Rp 55.000', satuan: 'per loyang' },
-      { nama: 'Paket Snack Box Acara (Isi 4 kue + air)', harga: 'Rp 15.000', satuan: 'per kotak' },
+      { nama: 'Roti Manis Isi Kelapa / Cokelat', harga: 'Rp 5.000', satuan: 'buah' },
+      { nama: 'Roti Sobek Susu (Isi 8)', harga: 'Rp 28.000', satuan: 'loyang' },
+      { nama: 'Bolu Panggang Jadul (22 cm)', harga: 'Rp 55.000', satuan: 'loyang' },
+      { nama: 'Snack Box Acara (4 kue + air)', harga: 'Rp 15.000', satuan: 'kotak' },
     ],
     whatsapp: '6281223450004',
     googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Desa+Jahiang+Salawu+Tasikmalaya',
@@ -283,21 +270,20 @@ export const UMKM_LIST: UmkmItem[] = [
     kategori: 'hasil-bumi',
     dusun: 'Dusun Cikareo',
     unggulan: true,
-    foto: '/src/assets/images/umkm_gula_aren_kopi_1796896692912.jpg',
+    foto: imgGulaArenKopi,
     fallbackTema: 'hasil-bumi-kopi',
-    deskripsiSingkat:
-      'Gula aren murni 100% nira kawung tanpa campuran gula pasir, serta kopi sangrai bubuk hasil kebun lereng Cikareo.',
+    deskripsiSingkat: 'Gula aren murni nira kawung dan kopi bubuk lereng Cikareo.',
     ceritaUsaha:
-      'Setiap pagi Mang Tatang menyadap nira aren segar di kebun perbukitan Dusun Cikareo dan memasaknya dengan tungku kayu bakar hingga menjadi gula aren cetak beraroma karamel legit. Selain itu tersedia pula kopi robusta-arabika lokal sangrai rumahan.',
+      'Bapak Tatang menyadap nira aren segar setiap pagi di perbukitan Cikareo dan memasaknya dengan kayu bakar. Tersedia juga kopi sangrai rumahan hasil kebun warga.',
     namaPemilik: 'Bapak Tatang Hidayat',
-    alamatLengkap: 'Kp. Cikareo RT 02 / RW 06, Dusun Cikareo, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Cikareo RT 02/RW 06, Dusun Cikareo, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Setiap hari, 07.00 - 17.00 WIB',
     kisaranHarga: 'Rp 22.000 - Rp 65.000',
     produkUnggulan: [
-      { nama: 'Gula Aren Cetak Asli Gandu (1 kg)', harga: 'Rp 36.000', satuan: 'per ikat' },
-      { nama: 'Gula Semut Aren Organik (250g)', harga: 'Rp 22.000', satuan: 'per pouch' },
-      { nama: 'Kopi Bubuk Lokal Salawu Medium Roast (200g)', harga: 'Rp 32.000', satuan: 'per bungkus' },
-      { nama: 'Paket Bundling Kopi & Gula Aren', harga: 'Rp 65.000', satuan: 'per paket' },
+      { nama: 'Gula Aren Cetak Gandu (1 kg)', harga: 'Rp 36.000', satuan: 'ikat' },
+      { nama: 'Gula Semut Aren Organik (250g)', harga: 'Rp 22.000', satuan: 'pouch' },
+      { nama: 'Kopi Bubuk Lokal Medium Roast (200g)', harga: 'Rp 32.000', satuan: 'bungkus' },
+      { nama: 'Paket Bundling Kopi & Aren', harga: 'Rp 65.000', satuan: 'paket' },
     ],
     whatsapp: '6281223450005',
     shopeeUrl: 'https://shopee.co.id',
@@ -312,19 +298,18 @@ export const UMKM_LIST: UmkmItem[] = [
     unggulan: false,
     foto: '',
     fallbackTema: 'kuliner-keripik',
-    deskripsiSingkat:
-      'Keripik pisang nangka tipis renyah varian original gurih, manis madu, dan cokelat lumer cocok untuk oleh-oleh Tasikmalaya.',
+    deskripsiSingkat: 'Keripik pisang nangka varian gurih, madu, dan cokelat.',
     ceritaUsaha:
-      'Dapur camilan Bu Haji Aisyah telah dikenal warga Salawu sebagai penyedia keripik pisang dan ranginang ketan yang renyah dan tahan lama. Menggunakan minyak goreng bersih dan bahan baku pisang segar dari petani sekitar.',
+      'Dapur camilan Ibu Hj. Aisyah menyediakan keripik pisang dan ranginang ketan dari pisang segar petani sekitar dengan minyak bersih dan kemasan rapi.',
     namaPemilik: 'Ibu Hj. Aisyah',
-    alamatLengkap: 'Kp. Jahiang Tengah RT 05 / RW 02, Dusun Jahiang, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Jahiang Tengah RT 05/RW 02, Dusun Jahiang, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Setiap hari, 08.00 - 17.30 WIB',
     kisaranHarga: 'Rp 14.000 - Rp 42.000',
     produkUnggulan: [
-      { nama: 'Keripik Pisang Original Gurih (250g)', harga: 'Rp 14.000', satuan: 'per bungkus' },
-      { nama: 'Keripik Pisang Manis Madu (250g)', harga: 'Rp 16.000', satuan: 'per bungkus' },
-      { nama: 'Keripik Pisang Cokelat Lumer (200g)', harga: 'Rp 18.000', satuan: 'per pouch' },
-      { nama: 'Ranginang Ketan Mentah Siap Goreng (500g)', harga: 'Rp 24.000', satuan: 'per bungkus' },
+      { nama: 'Keripik Pisang Original (250g)', harga: 'Rp 14.000', satuan: 'bungkus' },
+      { nama: 'Keripik Pisang Madu (250g)', harga: 'Rp 16.000', satuan: 'bungkus' },
+      { nama: 'Keripik Pisang Cokelat (200g)', harga: 'Rp 18.000', satuan: 'pouch' },
+      { nama: 'Ranginang Ketan Mentah (500g)', harga: 'Rp 24.000', satuan: 'bungkus' },
     ],
     whatsapp: '6281223450006',
     tiktokShopUrl: 'https://www.tiktok.com',
@@ -339,19 +324,18 @@ export const UMKM_LIST: UmkmItem[] = [
     unggulan: false,
     foto: '',
     fallbackTema: 'kerajinan-tas',
-    deskripsiSingkat:
-      'Kreasi modern anyaman bambu berupa tas jinjing estetik, kap lampu gantung kafe, dan kotak hampers bernilai jual tinggi.',
+    deskripsiSingkat: 'Tas jinjing, kotak hampers, dan kap lampu anyaman bambu.',
     ceritaUsaha:
-      'Inovasi generasi muda perajin Dusun Wanasari yang mengangkat anyaman bambu tradisional menjadi produk gaya hidup modern. Setiap produk melalui proses pengamplasan halus dan pelapisan natural agar tampil rapi dan tahan lama.',
+      'Kreasi perajin muda Dusun Wanasari yang mengolah anyaman bambu dengan finishing halus dan pelapisan natural untuk produk gaya hidup modern.',
     namaPemilik: 'Kang Asep Saepudin',
-    alamatLengkap: 'Kp. Wanasari Girang RT 02 / RW 03, Dusun Wanasari, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Wanasari Girang RT 02/RW 03, Dusun Wanasari, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Senin - Sabtu, 08.30 - 17.00 WIB',
     kisaranHarga: 'Rp 35.000 - Rp 175.000',
     produkUnggulan: [
-      { nama: 'Tas Jinjing Anyaman Bambu Natural', harga: 'Rp 65.000', satuan: 'per buah' },
-      { nama: 'Kotak Hampers Anyaman + Pita', harga: 'Rp 35.000', satuan: 'per buah' },
-      { nama: 'Kap Lampu Gantung Bambu Estetik', harga: 'Rp 120.000', satuan: 'per buah' },
-      { nama: 'Keranjang Laundry Bambu Bertutup', harga: 'Rp 175.000', satuan: 'per buah' },
+      { nama: 'Tas Jinjing Anyaman Natural', harga: 'Rp 65.000', satuan: 'buah' },
+      { nama: 'Kotak Hampers Anyaman + Pita', harga: 'Rp 35.000', satuan: 'buah' },
+      { nama: 'Kap Lampu Gantung Bambu', harga: 'Rp 120.000', satuan: 'buah' },
+      { nama: 'Keranjang Laundry Bertutup', harga: 'Rp 175.000', satuan: 'buah' },
     ],
     whatsapp: '6281223450007',
     shopeeUrl: 'https://shopee.co.id',
@@ -367,19 +351,18 @@ export const UMKM_LIST: UmkmItem[] = [
     unggulan: false,
     foto: '',
     fallbackTema: 'jasa-konveksi',
-    deskripsiSingkat:
-      'Melayani jahit busana harian, kebaya, seragam pengajian/sekolah, hingga produksi konveksi skala kecil dengan jahitan rapi.',
+    deskripsiSingkat: 'Jasa permak, jahit kebaya, gamis, dan seragam skala kecil.',
     ceritaUsaha:
-      'Dikelola oleh Ibu Imas Masitoh bersama tiga penjahit lokal Dusun Mekarjaya. Mengutamakan ketepatan ukuran, kerapian obras, serta ketepatan waktu pengerjaan untuk kebutuhan keluarga maupun instansi di Kecamatan Salawu.',
+      'Dikelola Ibu Imas bersama tiga penjahit lokal Dusun Mekarjaya, melayani kebutuhan jahit keluarga maupun seragam instansi di Kecamatan Salawu.',
     namaPemilik: 'Ibu Imas Masitoh',
-    alamatLengkap: 'Kp. Mekarjaya RT 01 / RW 04, Dusun Mekarjaya, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Mekarjaya RT 01/RW 04, Dusun Mekarjaya, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Senin - Sabtu, 08.00 - 17.00 WIB',
     kisaranHarga: 'Rp 25.000 - Rp 150.000',
     produkUnggulan: [
-      { nama: 'Jasa Permak & Penyesuaian Ukuran', harga: 'Rp 25.000', satuan: 'mulai dari' },
-      { nama: 'Jahit Kemeja / Batik Pria & Wanita', harga: 'Rp 75.000', satuan: 'per potong' },
-      { nama: 'Jahit Gamis / Seragam Pengajian', harga: 'Rp 95.000', satuan: 'per potong' },
-      { nama: 'Paket Konveksi Seragam (Min. 12 pcs)', harga: 'Rp 150.000', satuan: 'termasuk kain' },
+      { nama: 'Permak & Penyesuaian Ukuran', harga: 'Rp 25.000', satuan: 'mulai dari' },
+      { nama: 'Jahit Kemeja / Batik', harga: 'Rp 75.000', satuan: 'potong' },
+      { nama: 'Jahit Gamis / Seragam Pengajian', harga: 'Rp 95.000', satuan: 'potong' },
+      { nama: 'Konveksi Seragam (Min. 12 pcs)', harga: 'Rp 150.000', satuan: 'termasuk kain' },
     ],
     whatsapp: '6281223450008',
     googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Desa+Jahiang+Salawu+Tasikmalaya',
@@ -393,18 +376,17 @@ export const UMKM_LIST: UmkmItem[] = [
     unggulan: false,
     foto: '',
     fallbackTema: 'hasil-bumi-padi',
-    deskripsiSingkat:
-      'Beras putih pulen dan beras merah alami hasil panen sawah irigasi mata air pegunungan Salawu, segar baru giling.',
+    deskripsiSingkat: 'Beras putih pulen dan beras merah alami, giling sesuai pesan.',
     ceritaUsaha:
-      'Menghimpun hasil panen petani Dusun Sindangpalay agar dipasarkan langsung kepada konsumen tanpa perantara panjang. Digiling sesuai pesanan sehingga aroma beras tetap wangi, bersih, dan tanpa pemutih.',
+      'Menghimpun panen petani Dusun Sindangpalay untuk dijual langsung ke pembeli tanpa perantara panjang. Digiling sesuai pesanan agar tetap segar dan wangi.',
     namaPemilik: 'Bapak H. Dedi Kusnadi',
-    alamatLengkap: 'Kp. Sindangpalay RT 03 / RW 05, Dusun Sindangpalay, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
+    alamatLengkap: 'Kp. Sindangpalay RT 03/RW 05, Dusun Sindangpalay, Kec. Salawu, Tasikmalaya',
     jamOperasional: 'Setiap hari, 07.00 - 16.00 WIB',
     kisaranHarga: 'Rp 28.000 - Rp 155.000',
     produkUnggulan: [
-      { nama: 'Beras Merah Alami Kemasan Vakum (1 kg)', harga: 'Rp 28.000', satuan: 'per kg' },
-      { nama: 'Beras Putih Pulen Baru Giling (5 kg)', harga: 'Rp 78.000', satuan: 'per karung' },
-      { nama: 'Beras Putih Pulen Kemasan Keluarga (10 kg)', harga: 'Rp 155.000', satuan: 'per karung' },
+      { nama: 'Beras Merah Vakum (1 kg)', harga: 'Rp 28.000', satuan: 'kg' },
+      { nama: 'Beras Putih Pulen (5 kg)', harga: 'Rp 78.000', satuan: 'karung' },
+      { nama: 'Beras Putih Pulen (10 kg)', harga: 'Rp 155.000', satuan: 'karung' },
     ],
     whatsapp: '6281223450009',
     googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Desa+Jahiang+Salawu+Tasikmalaya',
@@ -412,33 +394,30 @@ export const UMKM_LIST: UmkmItem[] = [
   },
 ];
 
+/** Statistik dihitung otomatis dari data aktual agar tidak pernah tidak sinkron */
 export const STATISTIK_DESA = [
   {
-    angka: '25+',
-    label: 'Pelaku UMKM',
-    keterangan: 'Usaha Aktif Terdata',
+    angka: String(UMKM_LIST.length),
+    label: 'UMKM di Katalog',
   },
   {
-    angka: '5',
+    angka: String(DUSUN_LIST.length),
     label: 'Dusun Terjangkau',
-    keterangan: 'Jahiang, Wanasari, Mekarjaya, Sindangpalay, Cikareo',
   },
   {
-    angka: '4',
-    label: 'Kategori Utama',
-    keterangan: 'Kuliner, Kerajinan, Hasil Bumi, Jasa',
+    angka: String(KATEGORI_LIST.length),
+    label: 'Kategori Usaha',
   },
   {
     angka: '100%',
-    label: 'Produk Lokal',
-    keterangan: 'Karya Asli Warga Desa',
+    label: 'Produk Warga Lokal',
   },
 ];
 
 export const KONTAK_DESA = {
-  namaPortal: 'Portal Informasi UMKM Desa Jahiang',
-  program: 'Program Utama KKN Tematik Kelompok 130 Universitas Siliwangi 2026',
-  alamat: 'Desa Jahiang, Kecamatan Salawu, Kabupaten Tasikmalaya, Jawa Barat 46471',
+  namaPortal: 'UMKM Desa Jahiang',
+  program: 'KKN Tematik Kelompok 130 Universitas Siliwangi 2026',
+  alamat: 'Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya, Jawa Barat 46471',
   instagramHandle: '@kkn130.jahiang',
   instagramUrl: 'https://www.instagram.com/kkn130.jahiang/',
   whatsappAdmin: '6281223450130',
@@ -449,16 +428,20 @@ export const KONTAK_DESA = {
 };
 
 export function getNamaKategori(id: KategoriId): string {
-  const found = KATEGORI_LIST.find((k) => k.id === id);
-  return found ? found.nama : id;
+  return KATEGORI_LIST.find((k) => k.id === id)?.nama ?? id;
 }
 
 export function getNamaKategoriPendek(id: KategoriId): string {
-  const found = KATEGORI_LIST.find((k) => k.id === id);
-  return found ? found.namaPendek : id;
+  return KATEGORI_LIST.find((k) => k.id === id)?.namaPendek ?? id;
 }
 
 export function buildWhatsAppLink(phone: string, namaUsaha: string): string {
-  const pesan = `Halo ${namaUsaha}, saya mendapatkan informasi usaha Anda dari Portal E-Katalog UMKM Desa Jahiang (KKN 130 UNSIL). Saya ingin bertanya mengenai produk dan cara pemesanannya.`;
+  const pesan = `Halo ${namaUsaha}, saya menemukan usaha Anda di E-Katalog UMKM Desa Jahiang (KKN 130 UNSIL). Saya ingin bertanya mengenai produk dan pemesanan.`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(pesan)}`;
+}
+
+export function buildAdminWhatsAppLink(phone: string): string {
+  const pesan =
+    'Halo Tim KKN 130 Desa Jahiang, saya ingin mendaftarkan atau memperbarui data UMKM saya di E-Katalog Desa Jahiang.';
   return `https://wa.me/${phone}?text=${encodeURIComponent(pesan)}`;
 }
