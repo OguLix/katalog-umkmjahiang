@@ -32,6 +32,14 @@ export default function App() {
     getInitialUmkmFromUrl
   );
 
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveUmkm(getInitialUmkmFromUrl());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   // Sinkronkan URL query ?umkm=... agar profil bisa dibagikan langsung
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -82,15 +90,17 @@ export default function App() {
   };
 
   const handleSelectCategoryFromStrip = (kategori: KategoriId) => {
-    // Toggle off jika kategori aktif diklik ulang; selalu reset dusun agar tidak menghasilkan 0 data
+    // Toggle off jika kategori aktif diklik ulang; selalu reset dusun & pencarian agar tidak menghasilkan 0 data
     setSelectedCategory((prev) => (prev === kategori ? 'semua' : kategori));
     setSelectedDusun('semua');
+    setSearchQuery('');
     scrollToSection('katalog');
   };
 
   const handleSelectDusunFromSection = (dusun: NamaDusun) => {
     setSelectedDusun(dusun);
     setSelectedCategory('semua');
+    setSearchQuery('');
     scrollToSection('katalog');
   };
 
