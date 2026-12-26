@@ -20,7 +20,7 @@
 import heroLanskap from '../assets/images/hero-desa-jahiang.jpg';
 import imgAnyamanBambu from '../assets/images/anyaman-bambu.jpg';
 import imgSalePisang from '../assets/images/sale-pisang.jpg';
-import imgSyahanaCake from '../assets/images/umkm_syahana_birthday_cake_1798252446760.jpg';
+import imgSyahanaCake from '../assets/images/syahana-cake.jpg';
 import imgAdangUlen from '../assets/images/adang-ulen.jpg';
 import imgAmihSajodo from '../assets/images/amih-sajodo.jpg';
 
@@ -173,6 +173,7 @@ export const UMKM_LIST: UmkmItem[] = [
     dusun: 'Dusun Cikareo',
     unggulan: false,
     foto: imgSyahanaCake,
+    fotoFit: 'cover',
     fallbackTema: 'kuliner-roti',
     deskripsiSingkat: 'Kue ulang tahun dan pesanan kue rumahan warga Dusun Cikareo.',
     ceritaUsaha:
