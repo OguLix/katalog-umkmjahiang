@@ -8,16 +8,16 @@ Portal informasi dan e-katalog digital **UMKM Desa Jahiang**, Kecamatan Salawu, 
 
 ## Fitur Utama
 
-- **100% Web Statis (Landing Page + E-Katalog)** — cepat, ringan, tanpa backend/database/panel admin.
-- **Pencarian & Filter Real-Time** — cari berdasarkan nama usaha, produk, pemilik, atau dusun; filter berdasarkan **kategori**, **dusun**, dan **Unggulan**; urutkan berdasarkan **Unggulan**, **Nama (A–Z)**, atau **Harga Termurah**.
-- **Detail Produk & Galeri Multi-Foto** — modal detail (tampil sebagai *bottom sheet* di mobile) dengan animasi halus, dukungan galeri geser/keyboard, info akun TikTok, tombol **Saluran WhatsApp**, **Shopee**, **TikTok Shop**, **Google Maps**, dan **Bagikan / Salin Tautan** (`?umkm=<id>`).
-- **Sebaran 5 Dusun & Peta Desa** — tampilan master-detail untuk Dusun Jahiang, Wanasari, Mekarjaya, Sindangpalay, dan Cikareo beserta embed Google Maps.
-- **Identitas Resmi Desa** — menampilkan logo resmi Desa Jahiang berdampingan dengan logo KKN 130 Desa Jahiang.
-- **Aksesibel & Responsif** — standar warna WCAG AA, target sentuh minimal `44px`, navigasi keyboard (`Escape`, `Tab` focus trap, `ArrowLeft`/`ArrowRight` galeri), dan dukungan `prefers-reduced-motion`.
+- **100% Web Statis (Landing Page + E-Katalog)**: cepat, ringan, tanpa backend/database/panel admin.
+- **Pencarian & Filter Real-Time**: cari berdasarkan nama usaha, produk, pemilik, atau dusun; filter berdasarkan **kategori**, **dusun**, dan **Unggulan**; urutkan berdasarkan **Unggulan**, **Nama (A-Z)**, atau **Harga Termurah**.
+- **Detail Produk & Galeri Multi-Foto**: modal detail (tampil sebagai *bottom sheet* di mobile) dengan animasi halus, dukungan galeri geser/keyboard, info akun TikTok, tombol **Saluran WhatsApp**, **Shopee**, **TikTok Shop**, **Google Maps**, dan **Bagikan / Salin Tautan** (`?umkm=<id>`).
+- **Sebaran 5 Dusun & Peta Desa**: tampilan master-detail untuk Dusun Jahiang, Wanasari, Mekarjaya, Sindangpalay, dan Cikareo beserta embed Google Maps.
+- **Identitas Resmi Desa**: menampilkan logo resmi Desa Jahiang berdampingan dengan logo KKN 130 Desa Jahiang.
+- **Aksesibel & Responsif**: standar warna WCAG AA, target sentuh minimal `44px`, navigasi keyboard (`Escape`, `Tab` focus trap, `ArrowLeft`/`ArrowRight` galeri), dan dukungan `prefers-reduced-motion`.
 
 ---
 
-## Keamanan (Ramah Desa Minim Tenaga IT)
+## Keamanan
 
 Situs ini sengaja dirancang **statis murni** agar bebas dari celah umum website dinamis (seperti brute-force login, injeksi SQL, upload webshell, atau penyisipan spam/judi online):
 
@@ -109,8 +109,8 @@ Repository ini terhubung langsung ke **Vercel** pada branch **`main`**:
 
 ## Catatan Branch
 
-- **`main`** — Versi produksi **100% statis** (fokus landing page & e-katalog frontend).
-- **`feature/admin-dashboard`** — Eksperimen opsional (tidak di-deploy ke produksi).
+- **`main`**: versi produksi **100% statis** (fokus landing page & e-katalog frontend).
+- **`feature/admin-dashboard`**: eksperimen opsional (tidak di-deploy ke produksi).
 
 ---
 
