@@ -21,8 +21,8 @@ import heroLanskap from '../assets/images/hero-desa-jahiang.jpg';
 import imgAnyamanBambu from '../assets/images/anyaman-bambu.jpg';
 import imgSalePisang from '../assets/images/sale-pisang.jpg';
 import imgSyahanaCake from '../assets/images/umkm_syahana_birthday_cake_1798252446760.jpg';
-import imgAdangUlen from '../assets/images/umkm_adang_ulen_bakar_1798252445875.jpg';
-import imgAmihSajodo from '../assets/images/umkm_amih_sajodo_cemilan_1798252448052.jpg';
+import imgAdangUlen from '../assets/images/adang-ulen.jpg';
+import imgAmihSajodo from '../assets/images/amih-sajodo.jpg';
 
 export type KategoriId = 'kuliner' | 'kerajinan' | 'hasil-bumi' | 'jasa';
 
@@ -57,6 +57,8 @@ export interface UmkmItem {
   unggulan?: boolean;
   /** Hasil import gambar lokal atau path public (opsional; fallback SVG otomatis jika kosong/error) */
   foto?: string;
+  /** Gunakan 'contain' untuk logo/emblem kotak agar teksnya tidak terpotong; default 'cover' untuk foto produk */
+  fotoFit?: 'cover' | 'contain';
   /** Foto tambahan untuk galeri di modal detail (opsional, mis. 2-4 foto produk/tempat usaha) */
   galeri?: string[];
   fallbackTema: FallbackTema;
@@ -192,6 +194,7 @@ export const UMKM_LIST: UmkmItem[] = [
     dusun: 'Dusun Jahiang',
     unggulan: false,
     foto: imgAdangUlen,
+    fotoFit: 'contain',
     fallbackTema: 'kuliner-sale',
     deskripsiSingkat: 'Ulen bakar tradisional buatan Adang di Kampung Cibentang.',
     ceritaUsaha:
@@ -213,6 +216,7 @@ export const UMKM_LIST: UmkmItem[] = [
     dusun: 'Dusun Mekarjaya',
     unggulan: false,
     foto: imgAmihSajodo,
+    fotoFit: 'contain',
     fallbackTema: 'kuliner-keripik',
     deskripsiSingkat: 'Cemilan lokal rumahan seperti keripik pisang dan aneka camilan renyah milik Nina.',
     ceritaUsaha:

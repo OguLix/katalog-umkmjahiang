@@ -236,6 +236,7 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
               }`}
               fallbackTema={umkm.fallbackTema}
               namaUsaha={umkm.namaUsaha}
+              fit={umkm.fotoFit}
               className="w-full h-full"
             />
             {umkm.unggulan && (

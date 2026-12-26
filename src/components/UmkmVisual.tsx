@@ -9,6 +9,7 @@ interface UmkmVisualProps {
   className?: string;
   imageClassName?: string;
   priority?: boolean;
+  fit?: 'cover' | 'contain';
 }
 
 export function UmkmVisual({
@@ -19,6 +20,7 @@ export function UmkmVisual({
   className = '',
   imageClassName = '',
   priority = false,
+  fit = 'cover',
 }: UmkmVisualProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -29,18 +31,25 @@ export function UmkmVisual({
   const shouldShowPhoto = Boolean(foto && foto.trim().length > 0 && !hasError);
 
   if (shouldShowPhoto) {
+    const isContain = fit === 'contain';
     return (
-      <div className={`relative overflow-hidden bg-[#EDE9DC] ${className}`}>
+      <div
+        className={`relative overflow-hidden ${
+          isContain ? 'bg-white p-2.5 sm:p-3' : 'bg-[#EDE9DC]'
+        } ${className}`}
+      >
         <img
           src={foto}
           alt={alt}
-          width={960}
-          height={717}
+          width={isContain ? 800 : 960}
+          height={isContain ? 800 : 717}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding={priority ? 'sync' : 'async'}
           onError={() => setHasError(true)}
-          className={`w-full h-full object-cover ${imageClassName}`}
+          className={`w-full h-full ${
+            isContain ? 'object-contain' : 'object-cover'
+          } ${imageClassName}`}
         />
       </div>
     );

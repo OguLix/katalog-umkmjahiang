@@ -280,6 +280,7 @@ export function CatalogSection({
                     alt={`Produk ${umkm.namaUsaha} dari ${umkm.dusun}`}
                     fallbackTema={umkm.fallbackTema}
                     namaUsaha={umkm.namaUsaha}
+                    fit={umkm.fotoFit}
                     className="w-full h-full"
                     imageClassName="transition-transform duration-300 group-hover:scale-[1.03]"
                   />
