@@ -20,6 +20,9 @@
 import heroLanskap from '../assets/images/hero-desa-jahiang.jpg';
 import imgAnyamanBambu from '../assets/images/anyaman-bambu.jpg';
 import imgSalePisang from '../assets/images/sale-pisang.jpg';
+import imgSyahanaCake from '../assets/images/umkm_syahana_birthday_cake_1798252446760.jpg';
+import imgAdangUlen from '../assets/images/umkm_adang_ulen_bakar_1798252445875.jpg';
+import imgAmihSajodo from '../assets/images/umkm_amih_sajodo_cemilan_1798252448052.jpg';
 
 export type KategoriId = 'kuliner' | 'kerajinan' | 'hasil-bumi' | 'jasa';
 
@@ -105,7 +108,7 @@ export const KATEGORI_LIST: KategoriInfo[] = [
     id: 'kuliner',
     nama: 'Kuliner & Olahan Pangan',
     namaPendek: 'Kuliner',
-    contohProduk: 'Kue ulang tahun, ulen bakar, kuliner warga',
+    contohProduk: 'Kue ulang tahun, ulen bakar, keripik pisang & cemilan lokal',
   },
   {
     id: 'kerajinan',
@@ -144,7 +147,7 @@ export const DUSUN_LIST: DusunInfo[] = [
     nama: 'Dusun Mekarjaya',
     slug: 'dusun-mekarjaya',
     karakteristik: 'Area produktif untuk usaha rumahan dan kuliner warga.',
-    produkKhas: 'Amih Sajodo & kuliner rumahan',
+    produkKhas: 'Amih Sajodo (keripik pisang & cemilan lokal)',
   },
   {
     nama: 'Dusun Sindangpalay',
@@ -167,7 +170,7 @@ export const UMKM_LIST: UmkmItem[] = [
     kategori: 'kuliner',
     dusun: 'Dusun Cikareo',
     unggulan: false,
-    foto: '',
+    foto: imgSyahanaCake,
     fallbackTema: 'kuliner-roti',
     deskripsiSingkat: 'Kue ulang tahun dan pesanan kue rumahan warga Dusun Cikareo.',
     ceritaUsaha:
@@ -188,7 +191,7 @@ export const UMKM_LIST: UmkmItem[] = [
     kategori: 'kuliner',
     dusun: 'Dusun Jahiang',
     unggulan: false,
-    foto: '',
+    foto: imgAdangUlen,
     fallbackTema: 'kuliner-sale',
     deskripsiSingkat: 'Ulen bakar tradisional buatan Adang di Kampung Cibentang.',
     ceritaUsaha:
@@ -209,11 +212,11 @@ export const UMKM_LIST: UmkmItem[] = [
     kategori: 'kuliner',
     dusun: 'Dusun Mekarjaya',
     unggulan: false,
-    foto: '',
+    foto: imgAmihSajodo,
     fallbackTema: 'kuliner-keripik',
-    deskripsiSingkat: 'Usaha kuliner rumahan milik Nina di Dusun Mekarjaya.',
+    deskripsiSingkat: 'Cemilan lokal rumahan seperti keripik pisang dan aneka camilan renyah milik Nina.',
     ceritaUsaha:
-      'Usaha Amih Sajodo dikelola oleh Nina di Dusun Mekarjaya, Desa Jahiang. Untuk informasi daftar produk dan pemesanan, silakan hubungi melalui WhatsApp.',
+      'Usaha Amih Sajodo dikelola oleh Nina di Dusun Mekarjaya, Desa Jahiang, menyediakan aneka cemilan lokal rumahan seperti keripik pisang dan camilan tradisional renyah lainnya. Untuk informasi varian produk, harga, dan pemesanan, silakan hubungi melalui WhatsApp.',
     namaPemilik: 'Nina',
     alamatLengkap: 'Dusun Mekarjaya, Desa Jahiang, Kec. Salawu, Kab. Tasikmalaya',
     jamOperasional: 'Konfirmasi via WhatsApp',
