@@ -146,6 +146,7 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
   };
 
   const currentPhoto = photos[activePhotoIndex] ?? umkm.foto;
+  const safeWaChannelUrl = getSafeHttpsUrl(umkm.whatsappChannelUrl);
   const safeShopeeUrl = getSafeHttpsUrl(umkm.shopeeUrl);
   const safeTiktokUrl = getSafeHttpsUrl(umkm.tiktokShopUrl);
   const safeMapsUrl = getSafeHttpsUrl(umkm.googleMapsUrl);
@@ -378,6 +379,23 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                   </dd>
                 </div>
               </div>
+
+              {umkm.tiktokName && !safeTiktokUrl && (
+                <div className="flex items-start gap-2.5 sm:col-span-2 pt-3 border-t border-[#E2DDD0]/70">
+                  <Store
+                    className="h-4 w-4 text-[#3B6649] mt-0.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-xs font-medium text-[#4A554E]">
+                      Akun TikTok
+                    </dt>
+                    <dd className="mt-0.5 text-sm font-semibold text-[#1F2922]">
+                      {umkm.tiktokName}
+                    </dd>
+                  </div>
+                </div>
+              )}
             </dl>
 
             {/* Daftar Produk */}
@@ -391,32 +409,52 @@ export function UmkmDetailModal({ umkm, onClose }: UmkmDetailModalProps) {
                 </span>
               </div>
 
-              <ul className="divide-y divide-[#E2DDD0] border border-[#E2DDD0] rounded-xl bg-[#F7F5EE]/70 overflow-hidden">
-                {umkm.produkUnggulan.map((produk) => (
-                  <li
-                    key={produk.nama}
-                    className="px-4 py-3 flex items-center justify-between gap-4 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-medium text-[#1F2922]">
-                        {produk.nama}
-                      </span>
-                      {produk.satuan && (
-                        <span className="ml-1.5 text-xs text-[#4A554E]">
-                          /{produk.satuan}
+              {umkm.produkUnggulan.length > 0 ? (
+                <ul className="divide-y divide-[#E2DDD0] border border-[#E2DDD0] rounded-xl bg-[#F7F5EE]/70 overflow-hidden">
+                  {umkm.produkUnggulan.map((produk) => (
+                    <li
+                      key={produk.nama}
+                      className="px-4 py-3 flex items-center justify-between gap-4 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-medium text-[#1F2922]">
+                          {produk.nama}
                         </span>
-                      )}
-                    </div>
-                    <span className="font-bold text-[#1B5E3C] whitespace-nowrap tabular-nums">
-                      {produk.harga}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                        {produk.satuan && (
+                          <span className="ml-1.5 text-xs text-[#4A554E]">
+                            /{produk.satuan}
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-bold text-[#1B5E3C] whitespace-nowrap tabular-nums">
+                        {produk.harga}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-4 py-3 text-sm text-[#4A554E] border border-[#E2DDD0] rounded-xl bg-[#F7F5EE]/70">
+                  Daftar produk dan harga lengkap dapat ditanyakan langsung
+                  melalui WhatsApp.
+                </p>
+              )}
             </div>
 
             {/* Saluran Sekunder (Seragam M3 Outlined agar tidak bersaing dengan WhatsApp) */}
             <div className="flex flex-wrap gap-2.5 pb-2">
+              {safeWaChannelUrl && (
+                <a
+                  href={safeWaChannelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-w-[155px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#1B5E3C] bg-white hover:bg-[#E3EFE8] border border-[#1B5E3C]/60 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3C]"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Saluran WhatsApp</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+
               {safeShopeeUrl && (
                 <a
                   href={safeShopeeUrl}
